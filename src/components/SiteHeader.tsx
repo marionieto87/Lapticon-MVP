@@ -6,12 +6,17 @@ export function SiteHeader({ t, lang, signedIn, landing = false }: { t: Dict; la
   return (
     <header>
       <div className="wrap bar">
-        <Link className="logo" href="/"><i aria-hidden="true" />Lapticon</Link>
+        <Link className="logo" href="/" aria-label="Lapticon">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="Lapticon" width={600} height={477} />
+        </Link>
         {landing ? (
           <nav aria-label={t.nav_how}>
             <a href="#como">{t.nav_how}</a>
             <a href="#que">{t.nav_what}</a>
+            <a href="#montreal">{t.nav_montreal}</a>
             <a href="#confianza">{t.nav_trust}</a>
+            <a href="#faq">{t.nav_faq}</a>
           </nav>
         ) : (
           <span style={{ marginLeft: "auto" }} />

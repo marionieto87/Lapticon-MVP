@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Lapticon",
-  description: "Encargos entre viajeros de Bogotá a Montreal.",
+  description: "Compras entre viajeros: de Miami a Bogotá, y de Bogotá a Montreal.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

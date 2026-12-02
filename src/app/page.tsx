@@ -16,7 +16,7 @@ export default async function Landing() {
           <div>
             <p className="eyebrow">{t.hero_eyebrow}</p>
             <h1>
-              {t.hero_title_a} <em>{t.hero_title_em}</em> {t.hero_title_b}
+              {t.hero_title_a}
             </h1>
             <p className="lead">{t.hero_lead}</p>
             <div className="ctas">
@@ -24,20 +24,21 @@ export default async function Landing() {
               <Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.cta_travel}</Link>
             </div>
             <p className="route">
-              <b>BOG</b> El Dorado <span aria-hidden="true">→</span> <b>YUL</b> Montréal-Trudeau · {t.route_pilot}
+              <b>MIA</b> Miami <span aria-hidden="true">→</span> <b>BOG</b> El Dorado · {t.route_pilot}
             </p>
+            <p className="route" style={{ marginTop: 8 }}><a href="#montreal">{t.route_also}</a></p>
           </div>
 
           <div className="tag" aria-label={t.sample}>
             <span className="sample">{t.sample}</span>
-            <div className="codes">BOG <span aria-hidden="true">✈</span> YUL</div>
-            <div className="cities"><span>Bogotá</span><span>Montréal</span></div>
+            <div className="codes">MIA <span aria-hidden="true">✈</span> BOG</div>
+            <div className="cities"><span>Miami</span><span>Bogotá</span></div>
             <hr />
             <dl>
               <div className="item"><dt>{t.tag_item}</dt><dd>{t.tag_item_v}</dd></div>
-              <div><dt>{t.tag_weight}</dt><dd>1,2 kg</dd></div>
-              <div><dt>{t.tag_size}</dt><dd>20 × 15 × 10 cm</dd></div>
-              <div><dt>{t.tag_offer}</dt><dd>CAD 25</dd></div>
+              <div><dt>{t.tag_weight}</dt><dd>USD 249</dd></div>
+              <div><dt>{t.tag_size}</dt><dd>USD 37</dd></div>
+              <div><dt>{t.tag_offer}</dt><dd>USD 286</dd></div>
               <div><dt>{t.tag_by}</dt><dd>{t.tag_by_v}</dd></div>
             </dl>
             <div className="barcode" aria-hidden="true" />
@@ -99,6 +100,56 @@ export default async function Landing() {
           </div>
         </section>
 
+        <section id="montreal">
+          <div className="wrap">
+            <div className="sec-head">
+              <p className="eyebrow">{t.m_eyebrow}</p>
+              <h2>{t.m_title}</h2>
+              <p>{t.m_what_lead}</p>
+            </div>
+            <div className="ctas" style={{ marginBottom: 32 }}>
+              <Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.m_cta_send}</Link>
+              <Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.m_cta_travel}</Link>
+            </div>
+            <div className="two">
+              <div className="panel">
+                <h3>{t.m_how_send_t} <small>{t.m_how_send_where}</small></h3>
+                <ol className="steps">
+                  <li><div><b>{t.m_s1_t}</b><span>{t.m_s1_d}</span></div></li>
+                  <li><div><b>{t.m_s2_t}</b><span>{t.m_s2_d}</span></div></li>
+                  <li><div><b>{t.m_s3_t}</b><span>{t.m_s3_d}</span></div></li>
+                  <li><div><b>{t.m_s4_t}</b><span>{t.m_s4_d}</span></div></li>
+                </ol>
+              </div>
+              <div className="panel">
+                <h3>{t.m_how_travel_t} <small>{t.m_how_travel_where}</small></h3>
+                <ol className="steps">
+                  <li><div><b>{t.m_t1_t}</b><span>{t.m_t1_d}</span></div></li>
+                  <li><div><b>{t.m_t2_t}</b><span>{t.m_t2_d}</span></div></li>
+                  <li><div><b>{t.m_t3_t}</b><span>{t.m_t3_d}</span></div></li>
+                  <li><div><b>{t.m_t4_t}</b><span>{t.m_t4_d}</span></div></li>
+                </ol>
+              </div>
+            </div>
+            <div className="rules" style={{ marginTop: 32 }}>
+              <div className="rule ok">
+                <span className="pill">{t.ok_pill}</span>
+                <ul><li>{t.m_ok_1}</li><li>{t.m_ok_2}</li><li>{t.m_ok_3}</li></ul>
+              </div>
+              <div className="rule warn">
+                <span className="pill">{t.warn_pill}</span>
+                <ul><li>{t.m_warn_1}</li><li>{t.m_warn_2}</li><li>{t.m_warn_3}</li></ul>
+                <p>{t.m_warn_note}</p>
+              </div>
+              <div className="rule no">
+                <span className="pill">{t.no_pill}</span>
+                <ul><li>{t.m_no_1}</li><li>{t.m_no_2}</li><li>{t.m_no_3}</li></ul>
+              </div>
+            </div>
+            <p className="note">{t.m_what_note}</p>
+          </div>
+        </section>
+
         <section id="confianza">
           <div className="wrap">
             <div className="sec-head">
@@ -117,11 +168,33 @@ export default async function Landing() {
           </div>
         </section>
 
+        <section id="faq">
+          <div className="wrap">
+            <div className="sec-head">
+              <p className="eyebrow">{t.faq_eyebrow}</p>
+              <h2>{t.faq_title}</h2>
+            </div>
+            <div className="faq">
+              {t.faq.map((g) => (
+                <div className="faq-group" key={g.title}>
+                  <h3>{g.title}</h3>
+                  {g.items.map((it) => (
+                    <details key={it.q}>
+                      <summary>{it.q}</summary>
+                      <p>{it.a}</p>
+                    </details>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="band" id="registro">
           <div className="wrap grid">
             <div>
               <p className="eyebrow">{t.price_eyebrow}</p>
-              <div className="price">CAD 0</div>
+              <div className="price">{t.price_big}</div>
               <h2>{t.price_title}</h2>
               <p>{t.price_d}</p>
             </div>
