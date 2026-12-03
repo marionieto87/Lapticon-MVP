@@ -16,7 +16,7 @@ export type Request = {
   height_cm: number;
   weight_kg: number;
   item_value: number | null;
-  item_currency: "COP" | "CAD";
+  item_currency: "COP" | "CAD" | "USD";
   pickup_mode: PickupMode;
   needed_by: string;
   offer_cad: number;
@@ -25,7 +25,26 @@ export type Request = {
   trip_id: string | null;
   traveler_buys: boolean | null;
   created_at: string;
+  accepted_at?: string | null;
+  delivered_at?: string | null;
+  // Added by supabase/migrations/20261203_rutas_y_pasos.sql; absent until it runs.
+  route?: Route;
+  offer_currency?: "CAD" | "USD";
+  handed_over_at?: string | null;
+  in_transit_at?: string | null;
 };
+
+export type Route = "BOG-YUL" | "MIA-BOG";
+export const routes: Route[] = ["MIA-BOG", "BOG-YUL"];
+export const routeOf = (r: { route?: Route | null }): Route => r.route ?? "BOG-YUL";
+export const tripRoute = (t: { origin: string; destination: string }): Route => (t.origin === "MIA" ? "MIA-BOG" : "BOG-YUL");
+export const offerCurrency = (r: Request) => r.offer_currency ?? (routeOf(r) === "MIA-BOG" ? "USD" : "CAD");
+/** Miami -> Bogotá: the favor is 15 % of the item value. */
+export const MIA_FEE = 0.15;
+
+/** A database error that means the routes migration has not run yet. */
+export const missingColumn = (e: { code?: string; message?: string } | null) =>
+  !!e && (e.code === "42703" || e.code === "PGRST204" || /column .* does not exist|Could not find the .* column/i.test(e.message ?? ""));
 
 export type Trip = {
   id: string;
@@ -73,4 +92,19 @@ export function photoUrl(supabase: SupabaseClient, path: string | null) {
 
 export function today() {
   return new Date().toISOString().slice(0, 10);
+}
+
+/** Kilos still free on each trip: space minus the weight of requests it carries. */
+export async function freeKg(supabase: SupabaseClient, trips: Trip[]) {
+  const map = new Map<string, number>(trips.map((t) => [t.id, Number(t.space_kg)]));
+  if (trips.length === 0) return map;
+  const { data } = await supabase
+    .from("requests")
+    .select("trip_id, weight_kg")
+    .in("trip_id", trips.map((t) => t.id))
+    .in("status", ["accepted", "handed_over", "in_transit", "delivered"]);
+  for (const row of (data ?? []) as { trip_id: string; weight_kg: number }[]) {
+    map.set(row.trip_id, Math.max(0, Math.round(((map.get(row.trip_id) ?? 0) - Number(row.weight_kg)) * 10) / 10));
+  }
+  return map;
 }

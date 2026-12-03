@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Dict } from "./i18n";
-import { statsFor, type Request } from "./data";
+import { statsFor, today, type Request } from "./data";
 
 /** Whose move it is on a request, seen by the signed-in user. */
 export type Pending = {
@@ -32,7 +32,8 @@ export async function loadPending(supabase: SupabaseClient, me: string, t: Dict)
   const items = requests
     .map((r) => pendingFor(r, me, first(r.requester_id === me ? r.traveler_id : r.requester_id), ratedIds.has(r.id), t))
     .filter((p): p is Pending => p !== null);
-  // "Te toca a ti" first; inside each group the most recent stays on top (query order).
+  // "Te toca a ti" first; inside each group what is due first goes on top.
+  items.sort((a, b) => a.r.needed_by.localeCompare(b.r.needed_by));
   return {
     mine: items.filter((i) => i.mine),
     waiting: items.filter((i) => !i.mine),
@@ -48,11 +49,14 @@ export function pendingFor(r: Request, me: string, other: string, rated: boolean
 
   switch (r.status) {
     case "open":
-      return asRequester ? p(false, t.pd_wait_traveler) : null;
+      if (!asRequester) return null;
+      return r.needed_by < today()
+        ? p(true, t.pd_expired, { href: `/app/encargos/${r.id}#fecha`, label: t.pd_expired_btn })
+        : p(false, t.pd_wait_traveler);
     case "accepted":
       if (r.traveler_buys) return asRequester ? p(false, fill(t.pd_wait_buy, other)) : p(true, t.pd_buy, { next: "handed_over", label: t.pd_buy_btn });
       return asRequester
-        ? p(true, fill(t.pd_handover, other), { next: "handed_over", label: t.pd_handover_btn })
+        ? p(true, fill(t.pd_handover, other), { next: "handed_over", label: fill(t.pd_handover_btn, other) })
         : p(false, fill(t.pd_wait_handover, other));
     case "handed_over":
       return asRequester ? p(false, fill(t.pd_wait_travel, other)) : p(true, t.pd_travel, { next: "in_transit", label: t.act_in_transit_short });

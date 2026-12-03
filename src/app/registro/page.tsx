@@ -35,6 +35,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
               <select id="city" name="city" defaultValue="Montreal">
                 <option value="Montreal">Montreal</option>
                 <option value="Bogotá">Bogotá</option>
+                <option value="Miami">Miami</option>
               </select>
             </label>
           </div>

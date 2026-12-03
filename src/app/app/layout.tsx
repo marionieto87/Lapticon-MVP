@@ -4,6 +4,10 @@ import { TabBar, TopTabs, type NavLabels } from "@/components/app/AppNav";
 import { Bell } from "@/components/app/Bell";
 import { Icon } from "@/components/app/Icon";
 import { Popover } from "@/components/app/Popover";
+import { Toast, type ToastLabels } from "@/components/app/Toast";
+import { Intro } from "@/components/app/Intro";
+import { ThemePicker } from "@/components/app/Theme";
+import { Suspense } from "react";
 import { LangToggle } from "@/components/LangToggle";
 import { getDict } from "@/lib/lang";
 import { loadPending } from "@/lib/pending";
@@ -25,6 +29,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     newTrip: t.app_new_trip, newTripDesc: t.nav_new_trip_desc,
   };
 
+  const toast: ToastLabels = {
+    undo: t.undo, close: t.close, received: t.ok_received, receivedPlain: t.ok_received_plain,
+    encargo: t.ok_request, viaje: t.ok_trip, aceptado: t.ok_accepted, paso: t.ok_step, calificado: t.ok_rated,
+    cancelado: t.ok_cancelled, soltado: t.ok_released, viaje_borrado: t.ok_trip_deleted,
+    viaje_recuperado: t.ok_trip_restored, fecha: t.ok_date,
+  };
+
   return (
     <div className="app-shell">
       <a className="skip" href="#main">{t.skip}</a>
@@ -44,6 +55,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <Link href="/app/mis-encargos"><Icon name="box" size={20} />{t.app_my_requests}</Link>
               <Link href="/app/viajes"><Icon name="bag" size={20} />{t.app_my_trips}</Link>
               <div className="menu-row"><Icon name="globe" size={20} />{t.nav_lang}<LangToggle lang={lang} /></div>
+              <ThemePicker l={{ theme: t.theme, light: t.theme_light, dark: t.theme_dark, system: t.theme_system }} />
               <form action={signOut}><button type="submit"><Icon name="out" size={20} />{t.logout}</button></form>
             </div>
           </Popover>
@@ -54,6 +66,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </header>
       <main id="main" className="container app-main">{children}</main>
       <TabBar l={l} />
+      <Suspense fallback={null}><Toast l={toast} /></Suspense>
+      <Intro
+        l={{
+          label: t.onb_label, skip: t.onb_skip, next: t.next, start: t.onb_start,
+          steps: [[t.onb_1_t, t.onb_1], [t.onb_2_t, t.onb_2], [t.onb_3_t, t.onb_3]],
+        }}
+      />
     </div>
   );
 }

@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { advance } from "@/app/app/encargos/actions";
-import { formatDate, type Dict, type Lang } from "@/lib/i18n";
+import { formatAmount, formatShort, type Dict, type Lang } from "@/lib/i18n";
+import { offerCurrency } from "@/lib/data";
 import type { Pending } from "@/lib/pending";
 import { Icon } from "./Icon";
 
 export function PendingCard({ p, t, lang, onDetail = false }: { p: Pending; t: Dict; lang: Lang; onDetail?: boolean }) {
+  // The title opens the detail (A3); on the detail page itself it is plain text.
   const { r } = p;
   const href = `/app/encargos/${r.id}`;
   return (
     <article className={`pd ${p.mine ? "pd-mine" : "pd-wait"}`}>
       <div className="pd-strip"><Icon name={p.mine ? "check" : "clock"} size={18} />{p.label}</div>
       <div className="pd-body">
-        <Link className="pd-title" href={href}>{r.title}</Link>
+        {onDetail ? <b className="pd-title">{r.title}</b> : <Link className="pd-title" href={href}>{r.title} <Icon name="arrow" size={16} /></Link>}
         <div className="pd-meta">
-          <b>CAD {Number(r.offer_cad).toLocaleString(lang)}</b>
-          <span>{t.d_needed_by} {formatDate(r.needed_by, lang)}</span>
+          <b>{formatAmount(Number(r.offer_cad), offerCurrency(r), lang)}</b>
+          <span>{t.d_needed_by} {formatShort(r.needed_by, lang)}</span>
           {p.other && <span>{t.pd_with} {p.other}</span>}
         </div>
         {p.action && "next" in p.action ? (
@@ -26,11 +28,6 @@ export function PendingCard({ p, t, lang, onDetail = false }: { p: Pending; t: D
         ) : p.action ? (
           <Link className="btn btn-main btn-block" href={p.action.href}>{p.action.label}</Link>
         ) : null}
-        {!onDetail && !(p.action && "href" in p.action) && (
-          <div className="pd-secondary">
-            <Link className="btn btn-ghost btn-sm" href={href}>{t.pd_details}</Link>
-          </div>
-        )}
       </div>
     </article>
   );

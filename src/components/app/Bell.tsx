@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDate, type Dict, type Lang } from "@/lib/i18n";
+import { formatShort, type Dict, type Lang } from "@/lib/i18n";
 import type { Pending } from "@/lib/pending";
 import { Icon } from "./Icon";
 import { Popover } from "./Popover";
@@ -29,7 +29,7 @@ export function Bell({ items, t, lang }: { items: Pending[]; t: Dict; lang: Lang
                   <span>
                     <b>{p.label}</b>
                     <span className="two-lines">{p.r.title}</span>
-                    <small>{t.d_needed_by} {formatDate(p.r.needed_by, lang)}</small>
+                    <small>{t.d_needed_by} {formatShort(p.r.needed_by, lang)}</small>
                   </span>
                 </Link>
               </li>
