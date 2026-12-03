@@ -422,3 +422,9 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
 }
 .app-main section { padding-block: 0; border-top: 0; }
 .app-main .page { padding-top: 20px; }
+/* menus in the top bar open above the bottom bar and fixed action bars */
+.app-top { z-index: 45; }
+@media (max-width: 560px) {
+  .form-money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-money > :first-child { grid-column: 1 / -1; }
+}

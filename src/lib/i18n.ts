@@ -214,6 +214,9 @@ const es = {
   lvl_min_silver: "Plata o más (3+ encargos)",
   lvl_min_gold: "Oro (10+ encargos)",
   requests_done: "encargos completados",
+  requests_done_one: "encargo completado",
+  trips_done_one: "entrega como viajero",
+  d_either: "Se acuerda al aceptar: lo entrega quien encarga o lo compra el viajero",
   trips_done: "entregas como viajero",
   no_ratings: "Sin calificaciones",
 
@@ -229,7 +232,7 @@ const es = {
   r_width: "Ancho",
   r_height: "Alto",
   r_weight: "Peso (kg)",
-  r_value: "Valor aproximado del producto",
+  r_value: "Valor del producto",
   r_currency: "Moneda",
   r_pickup: "¿Quién consigue el producto en Bogotá?",
   pickup_requester_delivers: "Yo lo hago llegar al viajero (familia, tienda)",
@@ -258,7 +261,7 @@ const es = {
   d_size: "Medidas",
   d_weight: "Peso",
   d_value: "Valor aprox.",
-  d_needed_by: "Llega antes de",
+  d_needed_by: "Llega antes del",
   d_offer: "Pago por el favor",
   d_pickup: "Cómo se consigue",
   d_status: "Estado",
@@ -363,6 +366,10 @@ const es = {
   filters_clear: "Quitar filtros",
   you: "Tú",
   next_step: "Lo siguiente",
+  chip_from: "Desde el",
+  home_none_mine: "Estás al día",
+  home_mine_one: "Tienes 1 cosa por hacer",
+  home_mine_many: "Tienes {n} cosas por hacer",
 };
 
 export type Dict = typeof es;
@@ -573,6 +580,9 @@ const en: Dict = {
   lvl_min_silver: "Silver or higher (3+ requests)",
   lvl_min_gold: "Gold (10+ requests)",
   requests_done: "requests completed",
+  requests_done_one: "request completed",
+  trips_done_one: "delivery as traveler",
+  d_either: "Agreed on acceptance: the requester hands it over or the traveler buys it",
   trips_done: "deliveries as traveler",
   no_ratings: "No ratings yet",
 
@@ -587,7 +597,7 @@ const en: Dict = {
   r_width: "Width",
   r_height: "Height",
   r_weight: "Weight (kg)",
-  r_value: "Approximate item value",
+  r_value: "Item value",
   r_currency: "Currency",
   r_pickup: "Who gets the item in Bogotá?",
   pickup_requester_delivers: "I'll get it to the traveler (family, store)",
@@ -702,7 +712,7 @@ const en: Dict = {
   pd_details: "See details",
   pd_with: "With",
   my_asked: "Requests you posted",
-  chip_yours: "{n} your turn",
+  chip_yours: "Your turn: {n}",
   empty_req_t: "No requests yet",
   empty_req: "Post what you need and a traveler brings it.",
   empty_carry_t: "You're not carrying anything yet",
@@ -718,6 +728,10 @@ const en: Dict = {
   filters_clear: "Clear filters",
   you: "You",
   next_step: "Next step",
+  chip_from: "From",
+  home_none_mine: "You're all caught up",
+  home_mine_one: "You have 1 thing to do",
+  home_mine_many: "You have {n} things to do",
 };
 
 export const dicts: Record<Lang, Dict> = { es, en };
@@ -751,6 +765,7 @@ export function formatMoney(n: number, currency: string, lang: Lang) {
   return new Intl.NumberFormat(lang === "en" ? "en-CA" : "es-CO", {
     style: "currency",
     currency,
+    currencyDisplay: "code",
     maximumFractionDigits: currency === "COP" ? 0 : 2,
   }).format(n);
 }

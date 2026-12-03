@@ -20,7 +20,7 @@ function Person({ label, stats, t }: { label: string; stats?: Stats; t: Dict }) 
         <Stars stats={stats} t={t} />
       </div>
       <span className="hint">
-        {stats.requests_delivered} {t.requests_done} · {stats.trips_delivered} {t.trips_done}
+        {stats.requests_delivered} {stats.requests_delivered === 1 ? t.requests_done_one : t.requests_done} · {stats.trips_delivered} {stats.trips_delivered === 1 ? t.trips_done_one : t.trips_done}
       </span>
     </div>
   );
@@ -80,7 +80,7 @@ export default async function RequestDetail({ params, searchParams }: {
       {errorText && <p className="error">{errorText}</p>}
       {next && (
         <section className="next-step" aria-label={t.next_step}>
-          <PendingCard p={next} t={t} lang={lang} />
+          <PendingCard p={next} t={t} lang={lang} onDetail />
         </section>
       )}
       <div className="detail">
@@ -108,7 +108,7 @@ export default async function RequestDetail({ params, searchParams }: {
               {r.item_value !== null && <div><dt>{t.d_value}</dt><dd>{formatMoney(Number(r.item_value), r.item_currency, lang)}</dd></div>}
               <div style={{ gridColumn: "1 / -1" }}>
                 <dt>{t.d_pickup}</dt>
-                <dd>{r.traveler_buys === null ? t[`pickup_${r.pickup_mode}`] : r.traveler_buys ? t.d_buys : t.d_delivers}</dd>
+                <dd>{r.traveler_buys === null ? { requester_delivers: t.d_delivers, traveler_buys: t.d_buys, either: t.d_either }[r.pickup_mode] : r.traveler_buys ? t.d_buys : t.d_delivers}</dd>
               </div>
             </dl>
           </div>

@@ -36,7 +36,7 @@ export default async function Home() {
     <div className="page portal">
       <section className="pending-box" aria-labelledby="pending-title">
         <h1 className="title" id="pending-title">
-          {total === 1 ? t.home_pending_one : t.home_pending_many.replace("{n}", String(total))}
+          {mine.length === 0 ? t.home_none_mine : mine.length === 1 ? t.home_mine_one : t.home_mine_many.replace("{n}", String(mine.length))}
         </h1>
         <div className="pending-cols">
           {mine.length > 0 && (

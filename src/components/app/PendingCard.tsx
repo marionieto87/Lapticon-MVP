@@ -4,7 +4,7 @@ import { formatDate, type Dict, type Lang } from "@/lib/i18n";
 import type { Pending } from "@/lib/pending";
 import { Icon } from "./Icon";
 
-export function PendingCard({ p, t, lang }: { p: Pending; t: Dict; lang: Lang }) {
+export function PendingCard({ p, t, lang, onDetail = false }: { p: Pending; t: Dict; lang: Lang; onDetail?: boolean }) {
   const { r } = p;
   const href = `/app/encargos/${r.id}`;
   return (
@@ -26,7 +26,7 @@ export function PendingCard({ p, t, lang }: { p: Pending; t: Dict; lang: Lang })
         ) : p.action ? (
           <Link className="btn btn-main btn-block" href={p.action.href}>{p.action.label}</Link>
         ) : null}
-        {!(p.action && "href" in p.action) && (
+        {!onDetail && !(p.action && "href" in p.action) && (
           <div className="pd-secondary">
             <Link className="btn btn-ghost btn-sm" href={href}>{t.pd_details}</Link>
           </div>

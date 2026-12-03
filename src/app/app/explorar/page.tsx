@@ -35,7 +35,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   const active: { key: keyof SP; label: string }[] = [];
   if (maxWeight > 0) active.push({ key: "peso", label: `≤ ${maxWeight} kg` });
   if (sp.cat && (categories as readonly string[]).includes(sp.cat)) active.push({ key: "cat", label: t[`cat_${sp.cat as (typeof categories)[number]}`] });
-  if (sp.desde) active.push({ key: "desde", label: `${t.filter_by} ${formatDate(sp.desde, lang)}` });
+  if (sp.desde) active.push({ key: "desde", label: `${t.chip_from} ${formatDate(sp.desde, lang)}` });
   if (sp.nivel && sp.nivel in levelMin && sp.nivel !== "new") active.push({ key: "nivel", label: t[`lvl_min_${sp.nivel as "bronze" | "silver" | "gold"}`] });
   const without = (key: keyof SP) => {
     const q = new URLSearchParams(Object.entries(sp).filter(([k, v]) => k !== key && v) as [string, string][]);

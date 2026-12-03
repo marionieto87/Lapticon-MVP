@@ -43,7 +43,7 @@ export function RequestForm({ t, action, minDate }: { t: Dict; action: (fd: Form
         </div>
       </fieldset>
 
-      <div className="grid-3">
+      <div className="grid-3 form-money">
         <label className="field" htmlFor="weight_kg">{t.r_weight}
           <input id="weight_kg" name="weight_kg" type="number" min="0.1" max="23" step="0.1" required />
         </label>
