@@ -428,3 +428,7 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
   .form-money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-money > :first-child { grid-column: 1 / -1; }
 }
+/* cancelled rows: keep text readable (WCAG AA) instead of fading the whole card */
+.row-card.tone-off { opacity: 1; background: var(--bg); }
+.row-card.tone-off .row-strip { color: var(--no); }
+.row-card.tone-off .row-main small { color: var(--muted); }

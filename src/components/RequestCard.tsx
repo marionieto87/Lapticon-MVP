@@ -10,7 +10,7 @@ export function RequestCard({ r, stats, photo, t, lang, showStatus = false }: {
     <Link className="req" href={`/app/encargos/${r.id}`}>
       <div className="ph">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {photo ? <img src={photo} alt="" /> : <span>{t[`cat_${r.category}`]}</span>}
+        {photo ? <img src={photo} alt="" loading="lazy" decoding="async" /> : <span>{t[`cat_${r.category}`]}</span>}
       </div>
       <div className="body">
         <div className="row" style={{ gap: 6 }}>
