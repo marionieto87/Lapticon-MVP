@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Empty } from "@/components/app/Empty";
 import { formatDate } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 import type { Trip } from "@/lib/data";
@@ -11,22 +11,20 @@ export default async function MyTrips() {
   const trips = (data ?? []) as Trip[];
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1>{t.app_my_trips}</h1>
-        <Link className="btn btn-main" href="/app/viajes/nuevo">{t.app_new_trip}</Link>
-      </div>
+    <div className="page narrow-list">
+      <h1 className="title">{t.app_my_trips}</h1>
       {trips.length === 0 ? (
-        <p className="empty">{t.my_trips_empty}</p>
+        <Empty icon="bag" title={t.empty_trips_t} text={t.empty_trips} href="/app/viajes/nuevo" cta={t.app_new_trip} />
       ) : (
-        <div className="list">
+        <div className="rows">
           {trips.map((tr) => (
-            <div className="list-item" key={tr.id}>
-              <div className="stack" style={{ gap: 2 }}>
-                <b className="meta" style={{ color: "var(--ink)", fontSize: "1rem" }}>{tr.origin} → {tr.destination} · {formatDate(tr.flight_date, lang)}</b>
-                {tr.notes && <span className="hint">{tr.notes}</span>}
-              </div>
-              <span className="offer">{Number(tr.space_kg).toLocaleString(lang)} {t.kg_free}</span>
+            <div className="row-card tone-done" key={tr.id}>
+              <span className="row-strip">{formatDate(tr.flight_date, lang)}</span>
+              <span className="row-main">
+                <b>{tr.origin} → {tr.destination}</b>
+                {tr.notes && <small>{tr.notes}</small>}
+              </span>
+              <span className="row-value">{Number(tr.space_kg).toLocaleString(lang)} {t.kg_free}</span>
             </div>
           ))}
         </div>

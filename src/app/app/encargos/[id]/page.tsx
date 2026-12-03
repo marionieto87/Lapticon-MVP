@@ -5,6 +5,8 @@ import { formatDate, formatMoney, type Dict } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 import { photoUrl, statsFor, today, type Request, type Stats, type Trip } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
+import { PendingCard } from "@/components/app/PendingCard";
+import { pendingFor } from "@/lib/pending";
 import { advance, rate } from "../actions";
 
 function Person({ label, stats, t }: { label: string; stats?: Stats; t: Dict }) {
@@ -13,7 +15,7 @@ function Person({ label, stats, t }: { label: string; stats?: Stats; t: Dict }) 
     <div className="stack" style={{ gap: 6 }}>
       <span className="eyebrow">{label}</span>
       <div className="person">
-        <b>{stats.full_name}</b>
+        <b>{stats.full_name.split(" ")[0]}</b>
         <LevelBadge stats={stats} t={t} />
         <Stars stats={stats} t={t} />
       </div>
@@ -69,11 +71,18 @@ export default async function RequestDetail({ params, searchParams }: {
   const rateeName = ratee ? stats.get(ratee)?.full_name.split(" ")[0] : "";
 
   const errorText = error === "accept" ? t.err_terms : error ? t.err_action : null;
+  const next = pendingFor(r, me, rateeName ?? "", Boolean(myRating), t);
+  const canAccept = r.status === "open" && !isRequester;
 
   return (
     <div className="page">
-      <Link href="/app" className="hint">← {t.back}</Link>
+      <Link href={isRequester || isTraveler ? "/app/mis-encargos" : "/app/explorar"} className="hint">← {t.back}</Link>
       {errorText && <p className="error">{errorText}</p>}
+      {next && (
+        <section className="next-step" aria-label={t.next_step}>
+          <PendingCard p={next} t={t} lang={lang} />
+        </section>
+      )}
       <div className="detail">
         <div className="stack">
           <div className="photo">
@@ -83,7 +92,7 @@ export default async function RequestDetail({ params, searchParams }: {
           {r.description && <p>{r.description}</p>}
         </div>
 
-        <div className="stack">
+        <div className="stack action-panel">
           <div className="row" style={{ gap: 6 }}>
             <span className={`badge cat-${r.category}`}>{t[`cat_${r.category}`]}</span>
             <StatusBadge status={r.status} t={t} />
@@ -132,7 +141,7 @@ export default async function RequestDetail({ params, searchParams }: {
             </div>
           )}
           {r.status === "open" && !isRequester && (
-            <form action={advance} className="card stack">
+            <form action={advance} className="card stack" id="aceptar">
               <h2 style={{ fontSize: "1.3rem" }}>{t.accept_title}</h2>
               <input type="hidden" name="id" value={r.id} />
               <input type="hidden" name="next" value="accepted" />
@@ -173,12 +182,11 @@ export default async function RequestDetail({ params, searchParams }: {
             </form>
           )}
 
-          {/* Progress after acceptance */}
-          {(isRequester || isTraveler) && ["accepted", "handed_over", "in_transit"].includes(r.status) && (
+          {/* Secondary actions; the main step is in the "next step" card above */}
+          {(isRequester || isTraveler) && (r.status === "accepted" || (r.status === "handed_over" && isRequester)) && (
             <div className="card row">
-              {r.status === "accepted" && <Step id={r.id} next="handed_over" label={t.act_handed_over} />}
-              {r.status === "handed_over" && isTraveler && <Step id={r.id} next="in_transit" label={t.act_in_transit} />}
-              {["handed_over", "in_transit"].includes(r.status) && isRequester && <Step id={r.id} next="delivered" label={t.act_delivered} />}
+              {r.status === "accepted" && !next?.mine && <Step id={r.id} next="handed_over" label={t.act_handed_over} ghost />}
+              {r.status === "handed_over" && isRequester && <Step id={r.id} next="delivered" label={t.act_delivered} ghost />}
               {r.status === "accepted" && isTraveler && <Step id={r.id} next="open" label={t.act_release} ghost />}
               {r.status === "accepted" && isRequester && <Step id={r.id} next="cancelled" label={t.act_cancel} ghost />}
             </div>
@@ -189,7 +197,7 @@ export default async function RequestDetail({ params, searchParams }: {
             myRating ? (
               <p className="success">{t.rated}</p>
             ) : (
-              <form action={rate} className="card stack">
+              <form action={rate} className="card stack" id="calificar">
                 <h2 style={{ fontSize: "1.3rem" }}>{t.rate_title} {rateeName}</h2>
                 <input type="hidden" name="id" value={r.id} />
                 <input type="hidden" name="ratee" value={ratee} />
@@ -209,6 +217,12 @@ export default async function RequestDetail({ params, searchParams }: {
           )}
         </div>
       </div>
+      {canAccept && (
+        <div className="action-bar only-phone">
+          <span className="offer">CAD {Number(r.offer_cad).toLocaleString(lang)}</span>
+          <a className="btn btn-main" href="#aceptar">{t.accept_title}</a>
+        </div>
+      )}
     </div>
   );
 }
