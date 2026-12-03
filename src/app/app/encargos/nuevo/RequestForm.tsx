@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Dict, Lang } from "@/lib/i18n";
 import { formatAmount, routeCategories } from "@/lib/i18n";
-import { MIA_FEE, type Route } from "@/lib/data";
+import { MIA_FEE, isRoute, routeDesc, routeName, routes, withCities, type Route } from "@/lib/data";
 import { Icon } from "@/components/app/Icon";
 
 export type Prefill = {
@@ -48,7 +48,7 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
       if (!raw) return;
       const d = JSON.parse(raw) as Record<string, string>;
       const f = formRef.current!;
-      if (d.route === "MIA-BOG" || d.route === "BOG-YUL") setRoute(d.route);
+      if (isRoute(d.route)) setRoute(d.route);
       if (d.category) setCategory(d.category);
       if (d.size_preset) setSize(d.size_preset as Size);
       setDims([d.length_cm, d.width_cm, d.height_cm].map((v, i) => v || String(SIZES.shoebox[i])));
@@ -71,7 +71,7 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
   };
   const clearDraft = () => {
     try { localStorage.removeItem(DRAFT); } catch {}
-    window.location.href = `/app/encargos/nuevo${route === "MIA-BOG" ? "?ruta=MIA-BOG" : ""}`;
+    window.location.href = `/app/encargos/nuevo${route === "BOG-YUL" ? "" : `?ruta=${route}`}`;
   };
 
   const pickRoute = (r: Route) => {
@@ -135,11 +135,11 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
         {/* F1 route */}
         <fieldset className="route-pick">
           <legend className="field">{t.route_label}</legend>
-          {(["MIA-BOG", "BOG-YUL"] as const).map((r) => (
+          {routes.map((r) => (
             <label key={r} className={`route-opt${route === r ? " on" : ""}`}>
               <input type="radio" name="route_pick" value={r} checked={route === r} onChange={() => pickRoute(r)} />
-              <b>{r === "MIA-BOG" ? t.route_MIA_BOG : t.route_BOG_YUL}</b>
-              <small>{r === "MIA-BOG" ? t.route_MIA_BOG_desc : t.route_BOG_YUL_desc}</small>
+              <b>{routeName(t, r)}</b>
+              <small>{routeDesc(t, r)}</small>
             </label>
           ))}
         </fieldset>
@@ -175,7 +175,7 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
           {photoError && <small className="field-error" role="alert">{t.photo_required}</small>}
         </div>
         <label className="field" htmlFor="description">{t.r_desc}
-          <textarea id="description" name="description" placeholder={t.r_desc_ph} maxLength={1000} defaultValue={prefill?.description} />
+          <textarea id="description" name="description" placeholder={withCities(t.r_desc_ph, route)} maxLength={1000} defaultValue={prefill?.description} />
         </label>
       </div>
 
@@ -210,7 +210,7 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
             <input type="hidden" name="item_currency" value="USD" />
           ) : (
             <label className="field" htmlFor="item_currency">{t.r_currency}
-              <select id="item_currency" name="item_currency" defaultValue={prefill?.item_currency === "CAD" ? "CAD" : "COP"}>
+              <select key={route} id="item_currency" name="item_currency" defaultValue={prefill?.item_currency === "CAD" || (!prefill && route === "YUL-BOG") ? "CAD" : "COP"}>
                 <option value="COP">COP</option>
                 <option value="CAD">CAD</option>
               </select>
@@ -223,7 +223,7 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
         {mia ? (
           <input type="hidden" name="pickup_mode" value="traveler_buys" />
         ) : (
-          <label className="field" htmlFor="pickup_mode">{t.r_pickup}
+          <label className="field" htmlFor="pickup_mode">{withCities(t.r_pickup, route)}
             <select id="pickup_mode" name="pickup_mode" defaultValue={prefill?.pickup_mode ?? "either"}>
               <option value="requester_delivers">{t.pickup_requester_delivers}</option>
               <option value="traveler_buys">{t.pickup_traveler_buys}</option>
@@ -232,12 +232,12 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
           </label>
         )}
         <div className="grid-2">
-          <label className="field" htmlFor="needed_by">{mia ? t.r_needed_by_mia : t.r_needed_by}
+          <label className="field" htmlFor="needed_by">{withCities(t.r_needed_by, route)}
             <input id="needed_by" name="needed_by" type="date" min={minDate} required />
           </label>
           {!mia && (
             <label className="field" htmlFor="offer_cad">{t.r_offer}
-              <input id="offer_cad" name="offer_cad" type="number" min="0" step="1" required defaultValue={prefill?.route === "BOG-YUL" ? prefill.offer_cad : undefined} />
+              <input id="offer_cad" name="offer_cad" type="number" min="0" step="1" required defaultValue={prefill && prefill.route !== "MIA-BOG" ? prefill.offer_cad : undefined} />
               {/* C5 guide from real offers */}
               <small>
                 {perKg

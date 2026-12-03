@@ -1,11 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Dict } from "./i18n";
-import { statsFor, today, type Request } from "./data";
+import { routeOf, statsFor, today, withCities, type Request } from "./data";
 
 /** Whose move it is on a request, seen by the signed-in user. */
 export type Pending = {
   r: Request;
   mine: boolean;              // true = "te toca a ti", false = waiting on the other person
+  warn?: boolean;             // something went wrong (e.g. the date passed): amber, not green
   label: string;              // what is missing, in the user's words
   other: string;              // first name of the other person ("" when nobody yet)
   action?: { next: string; label: string } | { href: string; label: string };
@@ -51,12 +52,12 @@ export function pendingFor(r: Request, me: string, other: string, rated: boolean
     case "open":
       if (!asRequester) return null;
       return r.needed_by < today()
-        ? p(true, t.pd_expired, { href: `/app/encargos/${r.id}#fecha`, label: t.pd_expired_btn })
+        ? { ...p(true, t.pd_expired, { href: `/app/encargos/${r.id}#fecha`, label: t.pd_expired_btn }), warn: true }
         : p(false, t.pd_wait_traveler);
     case "accepted":
       if (r.traveler_buys) return asRequester ? p(false, fill(t.pd_wait_buy, other)) : p(true, t.pd_buy, { next: "handed_over", label: t.pd_buy_btn });
       return asRequester
-        ? p(true, fill(t.pd_handover, other), { next: "handed_over", label: fill(t.pd_handover_btn, other) })
+        ? p(true, fill(withCities(t.pd_handover, routeOf(r)), other), { next: "handed_over", label: fill(t.pd_handover_btn, other) })
         : p(false, fill(t.pd_wait_handover, other));
     case "handed_over":
       return asRequester ? p(false, fill(t.pd_wait_travel, other)) : p(true, t.pd_travel, { next: "in_transit", label: t.act_in_transit_short });

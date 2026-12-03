@@ -2,7 +2,8 @@ import Link from "next/link";
 import { LangToggle } from "./LangToggle";
 import type { Dict, Lang } from "@/lib/i18n";
 
-export function SiteHeader({ t, lang, signedIn, landing = false }: { t: Dict; lang: Lang; signedIn: boolean; landing?: boolean }) {
+/** I3: on /login the button offers to sign up, on /registro to log in. */
+export function SiteHeader({ t, lang, signedIn, landing = false, current }: { t: Dict; lang: Lang; signedIn: boolean; landing?: boolean; current?: "login" | "signup" }) {
   return (
     <header>
       <div className="wrap bar">
@@ -24,6 +25,10 @@ export function SiteHeader({ t, lang, signedIn, landing = false }: { t: Dict; la
         <LangToggle lang={lang} />
         {signedIn ? (
           <Link className="btn btn-main btn-sm" href="/app">{t.nav_app}</Link>
+        ) : current === "signup" ? (
+          <Link className="btn btn-main btn-sm" href="/login">{t.nav_login}</Link>
+        ) : current === "login" ? (
+          <Link className="btn btn-main btn-sm" href="/registro">{t.nav_signup}</Link>
         ) : (
           <>
             <Link className="btn btn-ghost btn-sm hide-sm" href="/login">{t.nav_login}</Link>

@@ -3,7 +3,7 @@ import { Empty } from "@/components/app/Empty";
 import { Icon } from "@/components/app/Icon";
 import { formatShort, type Dict, type Lang } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
-import { freeKg, today, tripRoute, type Trip } from "@/lib/data";
+import { freeKg, routeName, today, tripRoute, type Trip } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
 import { deleteTrip } from "./actions";
 
@@ -25,7 +25,11 @@ export default async function MyTrips() {
 
   return (
     <div className="page narrow-list">
-      <h1 className="title">{t.app_my_trips}</h1>
+      {/* J4: publishing a trip from the list itself */}
+      <div className="list-head spread">
+        <h1>{t.app_my_trips}</h1>
+        {trips.length > 0 && <Link className="btn btn-main btn-sm" href="/app/viajes/nuevo"><Icon name="plus" size={18} />{t.app_new_trip}</Link>}
+      </div>
       {trips.length === 0 ? (
         <Empty icon="bag" title={t.empty_trips_t} text={t.empty_trips} href="/app/viajes/nuevo" cta={t.app_new_trip} />
       ) : (
@@ -35,13 +39,13 @@ export default async function MyTrips() {
             {upcoming.length === 0 ? (
               <p className="hint empty-line">{t.empty_trips} <Link href="/app/viajes/nuevo">{t.app_new_trip}</Link></p>
             ) : (
-              <div className="rows">{upcoming.map((tr) => <TripRow key={tr.id} tr={tr} free={free.get(tr.id) ?? 0} n={carried.get(tr.id) ?? 0} t={t} lang={lang} />)}</div>
+              <div className="rows trip-grid">{upcoming.map((tr) => <TripRow key={tr.id} tr={tr} free={free.get(tr.id) ?? 0} n={carried.get(tr.id) ?? 0} t={t} lang={lang} />)}</div>
             )}
           </section>
           {past.length > 0 && (
             <details className="fold">
               <summary>{t.trips_past.replace("{n}", String(past.length))}</summary>
-              <div className="rows">{past.map((tr) => <TripRow key={tr.id} tr={tr} free={free.get(tr.id) ?? 0} n={carried.get(tr.id) ?? 0} t={t} lang={lang} past />)}</div>
+              <div className="rows trip-grid">{past.map((tr) => <TripRow key={tr.id} tr={tr} free={free.get(tr.id) ?? 0} n={carried.get(tr.id) ?? 0} t={t} lang={lang} past />)}</div>
             </details>
           )}
         </>
@@ -51,13 +55,14 @@ export default async function MyTrips() {
 }
 
 function TripRow({ tr, free, n, t, lang, past = false }: { tr: Trip; free: number; n: number; t: Dict; lang: Lang; past?: boolean }) {
-  const route = tripRoute(tr) === "MIA-BOG" ? t.route_MIA_BOG : t.route_BOG_YUL;
+  const route = routeName(t, tripRoute(tr));
   return (
     <div className={`row-card trip-card tone-${past ? "off" : "done"}`}>
       <span className="row-strip">{formatShort(tr.flight_date, lang)}</span>
       <span className="row-main">
         <b>{route}</b>
-        <small>{n > 0 ? (n === 1 ? t.trip_carrying_one : t.trip_carrying.replace("{n}", String(n))) : tr.notes ?? ""}</small>
+        {/* J5: always say how many requests ride on this flight */}
+        <small>{n > 0 ? (n === 1 ? t.trip_carrying_one : t.trip_carrying.replace("{n}", String(n))) : t.trip_none_yet}{tr.notes ? ` · ${tr.notes}` : ""}</small>
       </span>
       {/* D7: kilos left after what was accepted */}
       <span className="row-value">{t.trip_free.replace("{n}", free.toLocaleString(lang))}</span>

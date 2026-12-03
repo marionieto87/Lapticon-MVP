@@ -34,11 +34,26 @@ export type Request = {
   in_transit_at?: string | null;
 };
 
-export type Route = "BOG-YUL" | "MIA-BOG";
-export const routes: Route[] = ["MIA-BOG", "BOG-YUL"];
+export type Route = "BOG-YUL" | "YUL-BOG" | "MIA-BOG";
+/** The main route first (I6). */
+export const routes: Route[] = ["BOG-YUL", "YUL-BOG", "MIA-BOG"];
+export const isRoute = (v: unknown): v is Route => routes.includes(v as Route);
+/** Airport codes of each route: [origin, destination]. */
+export const ROUTE_AIRPORTS: Record<Route, readonly [string, string]> = { "BOG-YUL": ["BOG", "YUL"], "YUL-BOG": ["YUL", "BOG"], "MIA-BOG": ["MIA", "BOG"] };
+const CITY: Record<string, string> = { BOG: "Bogotá", YUL: "Montreal", MIA: "Miami" };
+/** City names of a route, e.g. ["Bogotá", "Montreal"]. */
+export const routeCities = (r: Route) => ROUTE_AIRPORTS[r].map((c) => CITY[c]) as [string, string];
 export const routeOf = (r: { route?: Route | null }): Route => r.route ?? "BOG-YUL";
-export const tripRoute = (t: { origin: string; destination: string }): Route => (t.origin === "MIA" ? "MIA-BOG" : "BOG-YUL");
+export const tripRoute = (t: { origin: string; destination: string }): Route =>
+  routes.find((r) => ROUTE_AIRPORTS[r][0] === t.origin && ROUTE_AIRPORTS[r][1] === t.destination) ?? "BOG-YUL";
 export const offerCurrency = (r: Request) => r.offer_currency ?? (routeOf(r) === "MIA-BOG" ? "USD" : "CAD");
+type RouteDict = Record<"route_BOG_YUL" | "route_YUL_BOG" | "route_MIA_BOG" | "route_BOG_YUL_desc" | "route_YUL_BOG_desc" | "route_MIA_BOG_desc" | "route_air_BOG_YUL" | "route_air_YUL_BOG" | "route_air_MIA_BOG", string>;
+const rk = (r: Route) => r.replace("-", "_") as "BOG_YUL" | "YUL_BOG" | "MIA_BOG";
+export const routeName = (t: RouteDict, r: Route) => t[`route_${rk(r)}`];
+export const routeDesc = (t: RouteDict, r: Route) => t[`route_${rk(r)}_desc`];
+export const routeAirports = (t: RouteDict, r: Route) => t[`route_air_${rk(r)}`];
+/** Fill {from} and {to} with the route's cities. */
+export const withCities = (s: string, r: Route) => { const [a, b] = routeCities(r); return s.replace(/\{from\}/g, a).replace(/\{to\}/g, b); };
 /** Miami -> Bogotá: the favor is 15 % of the item value. */
 export const MIA_FEE = 0.15;
 

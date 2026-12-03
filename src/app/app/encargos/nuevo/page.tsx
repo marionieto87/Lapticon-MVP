@@ -1,5 +1,5 @@
 import { getDict } from "@/lib/lang";
-import { photoUrl, routeOf, type Request, type Route } from "@/lib/data";
+import { isRoute, photoUrl, routeOf, type Request, type Route } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
 import { createRequest } from "../actions";
 import { RequestForm, type Prefill } from "./RequestForm";
@@ -8,7 +8,7 @@ import { RequestForm, type Prefill } from "./RequestForm";
 async function offerPerKg(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"]) {
   const { data } = await supabase.from("requests").select("*").neq("status", "cancelled").order("created_at", { ascending: false }).limit(300);
   const perKg = ((data ?? []) as Request[])
-    .filter((r) => routeOf(r) === "BOG-YUL" && Number(r.weight_kg) > 0 && Number(r.offer_cad) > 0)
+    .filter((r) => routeOf(r) !== "MIA-BOG" && Number(r.weight_kg) > 0 && Number(r.offer_cad) > 0)
     .map((r) => Number(r.offer_cad) / Number(r.weight_kg))
     .sort((a, b) => a - b);
   if (perKg.length < 5) return null;
@@ -39,7 +39,7 @@ export default async function NewRequest({ searchParams }: { searchParams: Promi
       };
     }
   }
-  const route: Route = sp.ruta === "MIA-BOG" || sp.ruta === "BOG-YUL" ? sp.ruta : prefill?.route ?? "BOG-YUL";
+  const route: Route = isRoute(sp.ruta) ? sp.ruta : prefill?.route ?? "BOG-YUL";
 
   return (
     <div className="page narrow center">

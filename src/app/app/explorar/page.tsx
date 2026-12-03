@@ -4,10 +4,12 @@ import { Icon } from "@/components/app/Icon";
 import { AutoSelect } from "@/components/app/AutoSubmit";
 import { categories, formatShort, levelMin, type Level } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
-import { freeKg, photoUrl, routeOf, routes, statsFor, today, tripRoute, type Request, type Route, type Trip } from "@/lib/data";
+import { freeKg, isRoute, photoUrl, routeName as nameOf, routeOf, routes, statsFor, today, tripRoute, type Request, type Route, type Trip } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
 
-type SP = { peso?: string; cat?: string; desde?: string; nivel?: string; q?: string; orden?: string; ruta?: string; viaje?: string };
+type SP = { peso?: string; cat?: string; desde?: string; nivel?: string; q?: string; orden?: string; ruta?: string; viaje?: string; mas?: string };
+/** J8: how many cards show at first and on each "Ver más". */
+const PAGE = 12;
 const ORDERS = { vence: ["needed_by", true], pago: ["offer_cad", false], recientes: ["created_at", false] } as const;
 
 export default async function Explore({ searchParams }: { searchParams: Promise<SP> }) {
@@ -43,13 +45,13 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
 
   const { data } = await query;
   // Route is filtered here so the page also works before the routes migration runs.
-  const route = (trip ? tripRoute(trip) : routes.includes(sp.ruta as Route) ? sp.ruta : undefined) as Route | undefined;
+  const route: Route | undefined = trip ? tripRoute(trip) : isRoute(sp.ruta) ? sp.ruta : undefined;
   const requests = ((data ?? []) as Request[]).filter((r) => !route || routeOf(r) === route);
   const stats = await statsFor(supabase, requests.map((r) => r.requester_id));
   const minLevel = levelMin[(sp.nivel as Level) ?? "new"] ?? 0;
   const shown = requests.filter((r) => (stats.get(r.requester_id)?.requests_delivered ?? 0) >= minLevel);
 
-  const routeName = (r: Route) => (r === "MIA-BOG" ? t.route_MIA_BOG : t.route_BOG_YUL);
+  const routeName = (r: Route) => nameOf(t, r);
   const active: { key: keyof SP; label: string }[] = [];
   if (q) active.push({ key: "q", label: `“${q}”` });
   if (!trip && route) active.push({ key: "ruta", label: routeName(route) });
@@ -58,11 +60,14 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   if (sp.desde) active.push({ key: "desde", label: `${t.chip_from} ${formatShort(sp.desde, lang)}` });
   if (sp.nivel && sp.nivel in levelMin && sp.nivel !== "new") active.push({ key: "nivel", label: t[`lvl_min_${sp.nivel as "bronze" | "silver" | "gold"}`] });
   const url = (change: Partial<Record<keyof SP, string | undefined>>) => {
-    const next = { ...sp, ...change } as Record<string, string | undefined>;
+    // Any other change starts the list again from the top.
+    const next = { ...sp, mas: undefined, ...change } as Record<string, string | undefined>;
     const p = new URLSearchParams(Object.entries(next).filter(([k, v]) => v && k !== "ok") as [string, string][]);
     return p.size ? `/app/explorar?${p}` : "/app/explorar";
   };
-  const keep = Object.entries(sp).filter(([k, v]) => v && !["q", "orden", "ok"].includes(k)) as [string, string][];
+  const keep = Object.entries(sp).filter(([k, v]) => v && !["q", "orden", "ok", "mas"].includes(k)) as [string, string][];
+  const limit = Math.max(PAGE, Math.floor(Number(sp.mas) / PAGE) * PAGE || PAGE);
+  const visible = shown.slice(0, limit);
   const filterCount = active.filter((f) => f.key !== "q").length;
 
   return (
@@ -168,11 +173,20 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           <Empty icon="search" title={t.empty_none_t} text={t.empty_none} href="/app/viajes/nuevo" cta={t.app_new_trip} />
         )
       ) : (
-        <div className="cards">
-          {shown.map((r) => (
-            <RequestCard key={r.id} r={r} stats={stats.get(r.requester_id)} photo={photoUrl(supabase, r.photo_path)} t={t} lang={lang} />
-          ))}
-        </div>
+        <>
+          <div className="cards">
+            {visible.map((r, i) => (
+              <div key={r.id} className="card-slot" id={i === limit - PAGE && i > 0 ? "mas" : undefined}>
+                <RequestCard r={r} stats={stats.get(r.requester_id)} photo={photoUrl(supabase, r.photo_path)} t={t} lang={lang} />
+              </div>
+            ))}
+          </div>
+          {shown.length > limit && (
+            <a className="btn btn-ghost see-more" href={`${url({ mas: String(limit + PAGE) })}#mas`}>
+              {t.see_more.replace("{n}", String(shown.length - limit))}
+            </a>
+          )}
+        </>
       )}
     </div>
   );

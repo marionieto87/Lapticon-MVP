@@ -618,3 +618,55 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
 .trip-actions > .btn { white-space: nowrap; font-size: 0.88rem; padding-inline: 10px; overflow: hidden; }
 :root[data-theme="dark"] .icon-btn .count { color: #03263a; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .icon-btn .count { color: #03263a; } }
+
+/* Second pass H–K */
+/* H1: the hidden file input must not widen the page */
+.sr-only, input.sr-only { width: 1px !important; min-width: 0 !important; height: 1px !important; padding: 0 !important; left: 0; top: 0; }
+.photo-pick { position: relative; }
+/* H2: problems in amber with an alert */
+.pd-warn { border-color: var(--warn); box-shadow: 0 10px 24px -16px var(--warn); }
+.pd-warn .pd-strip { background: var(--chip-warn); color: var(--warn); }
+.row-card.tone-warn { border-color: var(--warn); }
+.row-card.tone-warn .row-strip { color: var(--warn); }
+/* J1: on the detail page the next step is a short notice with its button */
+.pd-slim .pd-body { padding-top: 10px; }
+/* J7: title gets the full width; value, person and date on the line below */
+.row-card { grid-template-columns: minmax(0, 1fr) 20px; grid-template-areas: "strip strip" "main arrow"; }
+.row-main small .row-value { font-size: 0.85rem; }
+/* H4 */
+.timeline-card { padding-top: 20px; }
+.timeline-card .group-title { margin: 0; }
+/* J6: every card compact; the photo is a square thumbnail */
+.req-thumb { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; display: block; }
+.req-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+/* I1: the level sits next to the person's name */
+.who { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.88rem; }
+.who .badge { font-size: 0.62rem; padding: 2px 6px; }
+.card-slot { display: grid; min-width: 0; scroll-margin-top: 96px; }
+.see-more { display: flex; width: fit-content; margin: 8px auto 0; }
+/* J2: no photo, a short strip */
+.detail .photo.photo-empty { aspect-ratio: auto; display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 14px; font-weight: 600; }
+.nowrap { white-space: nowrap; }
+/* J3: quiet, red, still asks first */
+.quiet-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.link-danger { background: none; border: 0; padding: 8px 0; color: var(--no); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-danger:hover { filter: brightness(0.9); }
+/* J4 */
+.list-head.spread { justify-content: space-between; }
+@media (min-width: 760px) { .trip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+/* K1 */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { width: 100%; padding-right: 52px; }
+.pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 10px; color: var(--muted); cursor: pointer; }
+.pw-eye:hover { color: var(--ink); }
+.forgot { justify-self: start; margin-top: -6px; }
+/* K4 */
+.profile-grid { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 760px) { .profile-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
+.rating-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rating-list .card { padding: 14px 16px; display: grid; gap: 4px; }
+.stars-off { color: var(--line); }
+.row-card.trip-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "strip strip" "main value" "actions actions"; }
+/* H4: sections that are cards keep their padding (".app-main section" removes it) */
+.app-main section.card { padding-block: 22px; }
+.row-main small .nowrap { white-space: nowrap; }

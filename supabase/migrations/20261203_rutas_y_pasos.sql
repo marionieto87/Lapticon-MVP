@@ -1,13 +1,15 @@
--- Lapticon: second route (Miami -> Bogotá) and dates for each step.
+-- Lapticon: new routes (Miami -> Bogotá, Montreal -> Bogotá) and dates for each step.
 -- Run once in the Supabase SQL editor. The app keeps working before this runs:
--- Bogotá -> Montreal works as today, and Miami -> Bogotá asks for this update.
+-- Bogotá -> Montreal works as today, and the new routes ask for this update.
 
 -- Which route a request travels on. Existing rows are Bogotá -> Montreal.
 alter table public.requests
-  add column if not exists route text not null default 'BOG-YUL'
-  check (route in ('BOG-YUL', 'MIA-BOG'));
+  add column if not exists route text not null default 'BOG-YUL';
+alter table public.requests drop constraint if exists requests_route_check;
+alter table public.requests add constraint requests_route_check
+  check (route in ('BOG-YUL', 'YUL-BOG', 'MIA-BOG'));
 
--- Payment currency: CAD on Bogotá -> Montreal, USD on Miami -> Bogotá.
+-- Payment currency: CAD between Bogotá and Montreal, USD on Miami -> Bogotá.
 alter table public.requests
   add column if not exists offer_currency text not null default 'CAD'
   check (offer_currency in ('CAD', 'USD'));
@@ -26,10 +28,10 @@ alter table public.requests add constraint requests_category_check
 alter table public.requests add column if not exists handed_over_at timestamptz;
 alter table public.requests add column if not exists in_transit_at timestamptz;
 
--- Trips already have origin/destination; allow Miami -> Bogotá.
+-- Trips already have origin/destination; allow the three routes.
 alter table public.trips drop constraint if exists trips_route_check;
 alter table public.trips add constraint trips_route_check
-  check ((origin, destination) in (('BOG', 'YUL'), ('MIA', 'BOG')));
+  check ((origin, destination) in (('BOG', 'YUL'), ('YUL', 'BOG'), ('MIA', 'BOG')));
 
 -- Record when each step happens.
 create or replace function public.stamp_request_steps()

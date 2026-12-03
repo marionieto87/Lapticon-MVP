@@ -34,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     undo: t.undo, close: t.close, received: t.ok_received, receivedPlain: t.ok_received_plain,
     encargo: t.ok_request, viaje: t.ok_trip, aceptado: t.ok_accepted, paso: t.ok_step, calificado: t.ok_rated,
     cancelado: t.ok_cancelled, soltado: t.ok_released, viaje_borrado: t.ok_trip_deleted,
-    viaje_recuperado: t.ok_trip_restored, fecha: t.ok_date,
+    viaje_recuperado: t.ok_trip_restored, fecha: t.ok_date, clave: t.ok_password, perfil: t.ok_profile,
   };
 
   return (
@@ -53,6 +53,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           >
             <div className="menu">
               <b className="menu-name">{fullName || name}</b>
+              <Link href="/app/perfil"><Icon name="user" size={20} />{t.nav_profile}</Link>
               <Link href="/app/mis-encargos"><Icon name="box" size={20} />{t.app_my_requests}</Link>
               <Link href="/app/viajes"><Icon name="bag" size={20} />{t.app_my_trips}</Link>
               <div className="menu-row"><Icon name="globe" size={20} />{t.nav_lang}<LangToggle lang={lang} /></div>

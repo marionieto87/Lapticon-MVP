@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LevelBadge, Stars, StatusBadge } from "@/components/Badges";
-import { formatAmount, formatDate, formatMoney, formatShort, type Dict, type Lang } from "@/lib/i18n";
+import { formatAmount, formatMoney, formatShort, type Dict, type Lang } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
-import { freeKg, offerCurrency, photoUrl, routeOf, statsFor, today, tripRoute, type Request, type Stats, type Trip } from "@/lib/data";
+import { freeKg, offerCurrency, photoUrl, routeName, routeOf, statsFor, today, tripRoute, withCities, type Request, type Stats, type Trip } from "@/lib/data";
 import { ConfirmButton } from "@/components/app/Confirm";
 import { Icon } from "@/components/app/Icon";
 import { requireUser } from "@/lib/supabase/server";
@@ -164,10 +164,18 @@ export default async function RequestDetail({ params, searchParams }: {
       )}
       <div className="detail">
         <div className="stack">
-          <div className="photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {photo ? <img src={photo} alt={r.title} /> : <span>{t[`cat_${r.category}`]}</span>}
-          </div>
+          {photo ? (
+            <div className="photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo} alt={r.title} />
+            </div>
+          ) : (
+            // J2: no photo, a short strip with the category instead of an empty box
+            <div className={`photo photo-empty cat-${r.category}`}>
+              <span className="cat-ico" aria-hidden="true"><Icon name={r.category} size={26} /></span>
+              <span>{t[`cat_${r.category}`]}</span>
+            </div>
+          )}
           {r.description && <p>{r.description}</p>}
         </div>
 
@@ -186,9 +194,9 @@ export default async function RequestDetail({ params, searchParams }: {
           <div className="card">
             <dl className="facts">
               <div><dt>{t.d_weight}</dt><dd>{Number(r.weight_kg).toLocaleString(lang)} kg</dd></div>
-              <div><dt>{t.d_size}</dt><dd>{Number(r.length_cm)} × {Number(r.width_cm)} × {Number(r.height_cm)} cm</dd></div>
-              <div><dt>{t.d_needed_by}</dt><dd>{formatDate(r.needed_by, lang)}</dd></div>
-              <div><dt>{t.route_label}</dt><dd>{routeOf(r) === "MIA-BOG" ? t.route_MIA_BOG : t.route_BOG_YUL}</dd></div>
+              <div><dt>{t.d_size}</dt><dd className="nowrap">{[r.length_cm, r.width_cm, r.height_cm].map(Number).join("\u00a0×\u00a0")}{"\u00a0"}cm</dd></div>
+              <div><dt>{t.d_needed_by}</dt><dd>{formatShort(r.needed_by, lang)}</dd></div>
+              <div><dt>{t.route_label}</dt><dd>{routeName(t, routeOf(r))}</dd></div>
               {r.item_value !== null && <div><dt>{t.d_value}</dt><dd>{formatMoney(Number(r.item_value), r.item_currency, lang)}</dd></div>}
               <div style={{ gridColumn: "1 / -1" }}>
                 <dt>{t.d_pickup}</dt>
@@ -228,9 +236,10 @@ export default async function RequestDetail({ params, searchParams }: {
           )}
 
           {/* Traveler accepts an open request */}
+          {/* J3: cancelling is a quiet red link that still asks first */}
           {r.status === "open" && isRequester && (
-            <div className="card row">
-              <ConfirmButton action={advance} fields={{ id: r.id, next: "cancelled" }} label={t.act_cancel}
+            <div className="quiet-actions">
+              <ConfirmButton quiet action={advance} fields={{ id: r.id, next: "cancelled" }} label={t.act_cancel}
                 title={t.confirm_cancel_t} text={t.confirm_cancel} yes={t.confirm_cancel_yes} no={t.confirm_no} />
             </div>
           )}
@@ -258,7 +267,7 @@ export default async function RequestDetail({ params, searchParams }: {
                   {r.pickup_mode === "either" && (
                     <label className="field" htmlFor="buys">{t.accept_buy}
                       <select id="buys" name="buys" defaultValue="no">
-                        <option value="no">{t.accept_buy_no}</option>
+                        <option value="no">{withCities(t.accept_buy_no, routeOf(r))}</option>
                         <option value="yes">{t.accept_buy_yes}</option>
                       </select>
                     </label>
@@ -282,14 +291,14 @@ export default async function RequestDetail({ params, searchParams }: {
           {/* Secondary actions; the main step is in the "next step" card above */}
           {/* D4: no early "Confirmar que lo recibí" while the item waits for the flight */}
           {(isRequester || isTraveler) && r.status === "accepted" && (
-            <div className="card row">
+            <div className="quiet-actions">
               {isTraveler && !r.traveler_buys && <Step id={r.id} next="handed_over" label={t.act_have_it} ghost />}
               {isTraveler && (
-                <ConfirmButton action={advance} fields={{ id: r.id, next: "open" }} label={t.act_release}
+                <ConfirmButton quiet action={advance} fields={{ id: r.id, next: "open" }} label={t.act_release}
                   title={t.confirm_release_t} text={t.confirm_release} yes={t.confirm_release_yes} no={t.confirm_no} />
               )}
               {isRequester && (
-                <ConfirmButton action={advance} fields={{ id: r.id, next: "cancelled" }} label={t.act_cancel}
+                <ConfirmButton quiet action={advance} fields={{ id: r.id, next: "cancelled" }} label={t.act_cancel}
                   title={t.confirm_cancel_t} text={t.confirm_cancel} yes={t.confirm_cancel_yes} no={t.confirm_no} />
               )}
             </div>

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { routeCategories } from "@/lib/i18n";
-import { MIA_FEE, missingColumn, today } from "@/lib/data";
+import { MIA_FEE, isRoute, missingColumn, today } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
 
 const num = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(",", "."));
@@ -12,9 +12,10 @@ export async function createRequest(formData: FormData) {
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
 
-  const route = formData.get("route") === "MIA-BOG" ? "MIA-BOG" : "BOG-YUL";
+  const rawRoute = formData.get("route");
+  const route = isRoute(rawRoute) ? rawRoute : "BOG-YUL";
   const mia = route === "MIA-BOG";
-  const back = (error: string) => redirect(`/app/encargos/nuevo?error=${error}${mia ? "&ruta=MIA-BOG" : ""}`);
+  const back = (error: string) => redirect(`/app/encargos/nuevo?error=${error}${route === "BOG-YUL" ? "" : `&ruta=${route}`}`);
   const category = String(formData.get("category"));
   const itemValue = formData.get("item_value") ? num(formData.get("item_value")) : null;
   const fields = {
@@ -75,11 +76,11 @@ export async function createRequest(formData: FormData) {
       terms_accepted_at: now,
       medicine_rules_accepted_at: isMedicine ? now : null,
       // Bogotá -> Montreal uses the column defaults, so it works before the routes migration.
-      ...(mia ? { route, offer_currency: "USD" } : {}),
+      ...(route === "BOG-YUL" ? {} : { route, offer_currency: mia ? "USD" : "CAD" }),
     })
     .select("id")
     .single();
-  if (mia && missingColumn(error)) back("route");
+  if (route !== "BOG-YUL" && missingColumn(error)) back("route");
   if (error || !data) back("fields");
 
   revalidatePath("/app");

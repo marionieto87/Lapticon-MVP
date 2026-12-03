@@ -2,20 +2,20 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { today } from "@/lib/data";
+import { isRoute, ROUTE_AIRPORTS, today } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
 
-const ROUTES = { "MIA-BOG": ["MIA", "BOG"], "BOG-YUL": ["BOG", "YUL"] } as const;
 
 export async function createTrip(formData: FormData) {
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
   const flight_date = String(formData.get("flight_date") ?? "");
   const space_kg = Number(String(formData.get("space_kg") ?? "").replace(",", "."));
-  const route = formData.get("route") === "MIA-BOG" ? "MIA-BOG" : "BOG-YUL";
+  const rawRoute = formData.get("route");
+  const route = isRoute(rawRoute) ? rawRoute : "BOG-YUL";
   if (!(flight_date >= today()) || !(space_kg >= 0.5 && space_kg <= 46)) redirect(`/app/viajes/nuevo?error=1&ruta=${route}`);
 
-  const [origin, destination] = ROUTES[route];
+  const [origin, destination] = ROUTE_AIRPORTS[route];
   const { data, error } = await supabase
     .from("trips")
     .insert({ traveler_id: user.id, flight_date, space_kg, origin, destination, notes: String(formData.get("notes") ?? "").trim() || null })
