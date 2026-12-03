@@ -6,15 +6,15 @@ import { Icon, type IconName } from "./Icon";
 import { Popover } from "./Popover";
 
 export type NavLabels = {
-  home: string; explore: string; requests: string; trips: string;
+  home: string; explore: string; requests: string; trips: string; requestsShort: string; tripsShort: string;
   new: string; newRequest: string; newRequestDesc: string; newTrip: string; newTripDesc: string;
 };
 
-const tabs = (l: NavLabels): { href: string; label: string; icon: IconName }[] => [
-  { href: "/app", label: l.home, icon: "home" },
-  { href: "/app/explorar", label: l.explore, icon: "search" },
-  { href: "/app/mis-encargos", label: l.requests, icon: "box" },
-  { href: "/app/viajes", label: l.trips, icon: "bag" },
+const tabs = (l: NavLabels): { href: string; label: string; short: string; icon: IconName }[] => [
+  { href: "/app", label: l.home, short: l.home, icon: "home" },
+  { href: "/app/explorar", label: l.explore, short: l.explore, icon: "search" },
+  { href: "/app/mis-encargos", label: l.requests, short: l.requestsShort, icon: "box" },
+  { href: "/app/viajes", label: l.trips, short: l.tripsShort, icon: "bag" },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -60,9 +60,9 @@ export function TabBar({ l }: { l: NavLabels }) {
   const pathname = usePathname();
   const [a, b, c, d] = tabs(l);
   const item = (tab: (typeof a)) => (
-    <Link key={tab.href} href={tab.href} aria-current={isActive(pathname, tab.href) ? "page" : undefined}>
+    <Link key={tab.href} href={tab.href} aria-current={isActive(pathname, tab.href) ? "page" : undefined} aria-label={tab.label}>
       <Icon name={tab.icon} />
-      <span>{tab.label}</span>
+      <span>{tab.short}</span>
     </Link>
   );
   return (

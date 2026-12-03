@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { RequestCard } from "@/components/RequestCard";
 import { Empty } from "@/components/app/Empty";
 import { Icon } from "@/components/app/Icon";
+import { AutoSelect } from "@/components/app/AutoSubmit";
 import { categories, formatShort, levelMin, type Level } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 import { freeKg, photoUrl, routeOf, routes, statsFor, today, tripRoute, type Request, type Route, type Trip } from "@/lib/data";
@@ -80,42 +80,24 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
               .replace("{date}", formatShort(trip.flight_date, lang))
               .replace("{route}", routeName(tripRoute(trip)))
               .replace("{kg}", free.toLocaleString(lang))}{" "}
-            <Link href={url({ viaje: undefined })}>{t.fit_off}</Link>
+            <a href={url({ viaje: undefined })}>{t.fit_off}</a>
           </span>
         </div>
       )}
 
+      {/* Search + filters on one line; "Caben en mi viaje" and the order below, same width (B2-B4) */}
       <div className="explore-tools">
-        {/* B3 search */}
-        <form className="search" method="get" action="/app/explorar" role="search">
-          {keep.map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-          {sp.orden && <input type="hidden" name="orden" value={sp.orden} />}
-          <label className="sr-only" htmlFor="q">{t.search_label}</label>
-          <input id="q" name="q" type="search" defaultValue={q} placeholder={t.search_ph} maxLength={60} />
-          <button className="btn btn-main btn-sm" type="submit" aria-label={t.search_btn}><Icon name="search" size={18} /><span className="hide-sm">{t.search_btn}</span></button>
-        </form>
-        <div className="tool-row">
-          {/* B4 */}
-          {nextTrip && (
-            <Link className={`btn btn-ghost btn-sm fit-btn${trip ? " on" : ""}`} aria-current={trip ? "true" : undefined} href={trip ? url({ viaje: undefined }) : url({ viaje: nextTrip.id })}>
-              <Icon name="plane" size={18} />{t.fit_trip}
-            </Link>
-          )}
-          {/* B2 sort: a GET form keeps working without JavaScript */}
-          <form method="get" action="/app/explorar" className="tool-row">
+        <div className="tools-top">
+          <form className="search" method="get" action="/app/explorar" role="search">
             {keep.map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-            {q && <input type="hidden" name="q" value={q} />}
-            <label className="sr-only" htmlFor="orden">{t.sort_label}</label>
-            <select id="orden" name="orden" defaultValue={orderKey}>
-              <option value="vence">{t.sort_due}</option>
-              <option value="pago">{t.sort_pay}</option>
-              <option value="recientes">{t.sort_new}</option>
-            </select>
-            <button className="btn btn-ghost btn-sm" type="submit">{t.sort_label}</button>
+            {sp.orden && <input type="hidden" name="orden" value={sp.orden} />}
+            <label className="sr-only" htmlFor="q">{t.search_label}</label>
+            <input id="q" name="q" type="search" defaultValue={q} placeholder={t.search_ph} maxLength={60} />
+            <button className="icon-square main" type="submit" aria-label={t.search_btn}><Icon name="search" size={20} /></button>
           </form>
           <details className="filters-box">
-            <summary className="btn btn-ghost btn-sm">
-              <Icon name="filter" size={18} />{t.filters}{filterCount > 0 && <span className="chip chip-brand">{filterCount}</span>}
+            <summary className="icon-square" aria-label={t.filters} title={t.filters}>
+              <Icon name="filter" size={20} />{filterCount > 0 && <span className="count">{filterCount}</span>}
             </summary>
             <form className="card filters" method="get" action="/app/explorar">
               {q && <input type="hidden" name="q" value={q} />}
@@ -153,14 +135,29 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
             </form>
           </details>
         </div>
+        <div className={`tools-row${nextTrip ? "" : " single"}`}>
+          {nextTrip && (
+            // Plain link: a full load, so the new list always shows (same page, other filters).
+            <a className={`tpill${trip ? " on" : ""}`} aria-current={trip ? "true" : undefined} href={trip ? url({ viaje: undefined }) : url({ viaje: nextTrip.id })}>
+              <Icon name="plane" size={18} /><span>{t.fit_trip}</span>
+            </a>
+          )}
+          <form method="get" action="/app/explorar" className="tpill tpill-select">
+            {keep.map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+            {q && <input type="hidden" name="q" value={q} />}
+            <Icon name="sort" size={18} />
+            <AutoSelect id="orden" name="orden" defaultValue={orderKey} label={t.sort_label} submitLabel={t.sort_auto}
+              options={[["vence", t.sort_due], ["pago", t.sort_pay], ["recientes", t.sort_new]]} />
+          </form>
+        </div>
       </div>
 
       {active.length > 0 && (
         <div className="active-chips">
           {active.map((f) => (
-            <Link key={f.key} className="chip chip-x" href={url({ [f.key]: undefined })} aria-label={`${t.filters_clear}: ${f.label}`}>{f.label} ×</Link>
+            <a key={f.key} className="chip chip-x" href={url({ [f.key]: undefined })} aria-label={`${t.filters_clear}: ${f.label}`}>{f.label} ×</a>
           ))}
-          <Link className="hint" href={trip ? url({ q: undefined, ruta: undefined, peso: undefined, cat: undefined, desde: undefined, nivel: undefined }) : "/app/explorar"}>{t.filters_clear}</Link>
+          <a className="hint" href={trip ? url({ q: undefined, ruta: undefined, peso: undefined, cat: undefined, desde: undefined, nivel: undefined }) : "/app/explorar"}>{t.filters_clear}</a>
         </div>
       )}
 

@@ -67,7 +67,7 @@ function TripRow({ tr, free, n, t, lang, past = false }: { tr: Trip; free: numbe
           {n === 0 && (
             <form action={deleteTrip}>
               <input type="hidden" name="id" value={tr.id} />
-              <button className="btn btn-ghost btn-sm" type="submit"><Icon name="trash" size={18} />{t.trip_delete}</button>
+              <button className="btn btn-ghost btn-sm icon-only" type="submit" aria-label={t.trip_delete} title={t.trip_delete}><Icon name="trash" size={18} /></button>
             </form>
           )}
         </span>

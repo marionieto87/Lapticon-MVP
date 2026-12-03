@@ -25,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const l: NavLabels = {
     home: t.nav_home, explore: t.nav_explore, requests: t.app_my_requests, trips: t.app_my_trips,
+    requestsShort: t.nav_requests_short, tripsShort: t.nav_trips_short,
     new: t.nav_new, newRequest: t.app_new_request, newRequestDesc: t.nav_new_req_desc,
     newTrip: t.app_new_trip, newTripDesc: t.nav_new_trip_desc,
   };

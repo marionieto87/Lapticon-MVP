@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon } from "./Icon";
 
 type Mode = "light" | "dark" | "system";
 const KEY = "lapticon-theme";
@@ -27,12 +28,14 @@ export function ThemePicker({ l }: { l: { theme: string; light: string; dark: st
     else document.documentElement.dataset.theme = m;
   };
   return (
-    <div className="menu-row theme-row">
+    <div className="menu-row">
       <svg aria-hidden="true" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
       {l.theme}
-      <div className="lang" role="group" aria-label={l.theme}>
-        {([["light", l.light], ["dark", l.dark], ["system", l.system]] as const).map(([m, label]) => (
-          <button key={m} type="button" aria-pressed={mode === m} onClick={() => pick(m)}>{label}</button>
+      <div className="seg" role="group" aria-label={l.theme}>
+        {([["light", l.light, "sun"], ["dark", l.dark, "moon"], ["system", l.system, "monitor"]] as const).map(([m, label, icon]) => (
+          <button key={m} type="button" aria-pressed={mode === m} aria-label={label} title={label} onClick={() => pick(m)}>
+            <Icon name={icon} size={18} />
+          </button>
         ))}
       </div>
     </div>

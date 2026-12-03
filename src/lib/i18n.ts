@@ -484,6 +484,9 @@ const es = {
   theme_dark: "Oscuro",
   theme_system: "Sistema",
   act_have_it: "Ya tengo el producto",
+  nav_requests_short: "Encargos",
+  nav_trips_short: "Viajes",
+  sort_auto: "Aplicar orden",
 };
 
 export type Dict = typeof es;
@@ -960,6 +963,9 @@ const en: Dict = {
   theme_dark: "Dark",
   theme_system: "System",
   act_have_it: "I have the item",
+  nav_requests_short: "Requests",
+  nav_trips_short: "Trips",
+  sort_auto: "Apply sort",
 };
 
 export const dicts: Record<Lang, Dict> = { es, en };
