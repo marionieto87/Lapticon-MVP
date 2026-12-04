@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Dict } from "@/lib/i18n";
 import { categories } from "@/lib/i18n";
 
@@ -8,6 +8,9 @@ export function RequestForm({ t, action, minDate }: { t: Dict; action: (fd: Form
   const [category, setCategory] = useState("sweets");
   const [sending, setSending] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+  // the photo is optional: it can be removed after picking it
+  const clearPhoto = () => { if (file.current) file.current.value = ""; setPreview(null); };
 
   return (
     <form action={action} onSubmit={() => setSending(true)} className="card stack form-steps">
@@ -22,15 +25,17 @@ export function RequestForm({ t, action, minDate }: { t: Dict; action: (fd: Form
             {categories.map((c) => <option key={c} value={c}>{t[`cat_${c}`]}</option>)}
           </select>
         </label>
-        <label className="field" htmlFor="photo">{t.r_photo}
+        <div className="field">
+          <label htmlFor="photo">{t.r_photo} <span className="opt">{t.optional}</span></label>
           <span className="file-drop">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {preview && <img src={preview} alt="" />}
-            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"
+            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" ref={file}
               onChange={(e) => { const f = e.target.files?.[0]; setPreview(f ? URL.createObjectURL(f) : null); }} />
+            {preview && <button type="button" className="file-clear" onClick={clearPhoto}>{t.r_photo_remove}</button>}
           </span>
           <small>{t.r_photo_hint}</small>
-        </label>
+        </div>
       </div>
       <label className="field" htmlFor="description">{t.r_desc}
         <textarea id="description" name="description" placeholder={t.r_desc_ph} maxLength={1000} />
