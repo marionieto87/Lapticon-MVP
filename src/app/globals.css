@@ -354,6 +354,7 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
   .cine-eyebrow { font-size: 11px; margin-bottom: 10px; }
   .cine-ctas { margin-top: 18px; gap: 10px 16px; }
   .cine-rail { display: none; }
+  .cine { height: 950vh; }
   .cine-skip { top: auto; bottom: 22px; right: 16px; transition: opacity .3s; }
   .cine-sticky:has(.cine-dock.on) .cine-skip { opacity: 0; pointer-events: none; }
   .cine-dock { left: 16px; right: 16px; transform: translateY(16px); justify-content: space-between; }

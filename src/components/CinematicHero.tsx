@@ -35,7 +35,8 @@ export type CineCopy = {
   chapters: string[];
 };
 
-const N = 96;
+// phones get a lighter set (48 frames at 640px) so memory and data stay low
+const N_FULL = 96, N_SMALL = 48;
 const SEQ = ["m", "d", "a", "c", "r"] as const;
 type Seq = (typeof SEQ)[number];
 // where each item sits inside the open suitcase (last frame), for the zoom-in
@@ -61,20 +62,44 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const bar = stage.querySelector<HTMLElement>(".cine-bar i")!;
     const dock = stage.querySelector<HTMLElement>(".cine-dock")!;
 
+    const small = window.matchMedia("(max-width: 759px)").matches ||
+      !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const N = small ? N_SMALL : N_FULL;
+    const dir = small ? "/cine/sm/" : "/cine/";
     const imgs: Record<string, HTMLImageElement[]> = {};
+    const ready: Record<string, boolean[]> = {};
     const pad = (n: number) => String(n).padStart(2, "0");
     let alive = true;
     for (const s of SEQ) {
       imgs[s] = [];
-      for (let k = 0; k < N; k++) {
-        const im = new Image();
-        im.decoding = "async";
-        im.dataset.s = s;
-        im.onload = () => { if (alive && s === "m" && k === 0) draw(); };
-        im.src = `/cine/${s}${pad(k)}.webp`;
-        imgs[s][k] = im;
-      }
+      ready[s] = new Array(N).fill(false);
+      for (let k = 0; k < N; k++) { const im = new Image(); im.decoding = "async"; im.dataset.s = s; imgs[s][k] = im; }
     }
+    // load order like Apple's pages: key frames of every clip first, then each clip
+    // coarse to fine (every 8th, 4th, 2nd, then all), so any scroll position
+    // always has a nearby frame to show, even on a slow connection
+    const order: [Seq, number][] = [];
+    const seen = new Set<string>();
+    const push = (s: Seq, k: number) => { const id = s + k; if (!seen.has(id)) { seen.add(id); order.push([s, k]); } };
+    push("m", 0); push("m", N - 1);
+    for (const s of SEQ) { push(s, 0); push(s, N - 1); }
+    for (const step of [8, 4, 2, 1]) for (const s of SEQ) for (let k = 0; k < N; k += step) push(s, k);
+    let next = 0, active = 0;
+    const pump = () => {
+      while (alive && active < 6 && next < order.length) {
+        const [s, k] = order[next++];
+        const im = imgs[s][k];
+        active++;
+        const done = (ok: boolean) => {
+          active--;
+          if (ok) { ready[s][k] = true; onScroll(); }
+          pump();
+        };
+        im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).then(() => done(true), () => done(true)); };
+        im.onerror = () => done(false);
+        im.src = `${dir}${s}${pad(k)}.webp`;
+      }
+    };
 
     const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
     const sg = (p: number, a: number, b: number) => cl((p - a) / (b - a));
@@ -90,20 +115,20 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       const w = Math.min(W * 0.72, H * 1.9), h = (w * 9) / 16;
       return { x: W * 0.34 + (W * 0.66 - w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
     };
-    const frame = (s: Seq, x: number) => {
-      const a = imgs[s];
+    // nearest frame that has arrived, so the stage is never left empty
+    const frame = (s: Seq, x: number): HTMLImageElement | null => {
+      const a = imgs[s], r = ready[s];
       const k = Math.round(cl(x) * (N - 1));
-      const ok = (j: number) => j >= 0 && j < N && a[j].complete && a[j].naturalWidth > 0;
-      for (let d = 0; d < 6; d++) { if (ok(k - d)) return a[k - d]; if (ok(k + d)) return a[k + d]; }
-      return null;
+      for (let d = 0; d < N; d++) { if (k - d >= 0 && r[k - d]) return a[k - d]; if (k + d < N && r[k + d]) return a[k + d]; }
+      return s === "m" ? null : frame("m", 1);
     };
 
     // feathered mask so every frame melts into the page, whatever its zoom
-    const FW = 1280, FH = 720;
+    const FW = small ? 640 : 1280, FH = small ? 360 : 720, fs = FW / 1280;
     const tmp = document.createElement("canvas"); tmp.width = FW; tmp.height = FH;
     const tx = tmp.getContext("2d")!;
     const mask = document.createElement("canvas"); mask.width = FW; mask.height = FH;
-    const mx = mask.getContext("2d")!; mx.filter = "blur(46px)"; mx.fillStyle = "#000"; mx.fillRect(110, 80, FW - 220, FH - 160);
+    const mx = mask.getContext("2d")!; mx.filter = `blur(${46 * fs}px)`; mx.fillStyle = "#000"; mx.fillRect(110 * fs, 80 * fs, FW - 220 * fs, FH - 160 * fs);
 
     const layer = (im: HTMLImageElement | null, alpha: number, z = 1, f: [number, number] = [0.5, 0.5], pull = 0) => {
       if (!im || alpha <= 0) return;
@@ -184,10 +209,11 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       draw();
     };
     let raf = 0;
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+    function onScroll() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", size);
     size();
+    pump();
     return () => { alive = false; removeEventListener("scroll", onScroll); removeEventListener("resize", size); cancelAnimationFrame(raf); };
   }, []);
 
