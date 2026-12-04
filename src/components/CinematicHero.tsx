@@ -115,12 +115,17 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     let W = 0, H = 0, dpr = 1, mob = false, hh = 0;
     // phone layout: caption and picture are stacked as one centred group
     let mTop = 18, mImgY = 0, lastCh = 0;
+    // desktop: the picture keeps clear of the chapter rail on the right
+    let railX = 0;
+    const rail = stage.querySelector<HTMLElement>(".cine-rail");
 
     // where a 16:9 frame sits at zoom 1
     const rect = () => {
       if (mob) { const w = W * 1.55, h = (w * 9) / 16; return { x: (W - w) / 2 - W * 0.02, y: mImgY, w, h }; }
-      const w = Math.min(W * 0.66, H * 1.8), h = (w * 9) / 16;
-      return { x: W * 0.37 + (W * 0.63 - w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
+      const L = W * 0.37, room = (railX || W) - L;
+      // the feathered frame shows about its middle 84 %, so it may be a bit wider than the room
+      const w = Math.min(W * 0.66, H * 1.8, room / 0.84), h = (w * 9) / 16;
+      return { x: L + (room - w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
     };
     // the two frames around the scroll position plus how far between them we are;
     // falls back to the nearest frame that has arrived, so the stage is never empty
@@ -213,6 +218,12 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         const dy = (1 - o) * 14;
         e.style.transform = mob ? `translateY(${dy}px)` : `translateY(calc(-50% + ${dy}px))`;
       });
+      // a zoomed frame can still grow past the room: fade it out before the rail
+      if (!mob && railX) {
+        const g = cx.createLinearGradient(railX - 48, 0, railX, 0);
+        g.addColorStop(0, "rgba(242,241,239,0)"); g.addColorStop(1, "#F2F1EF");
+        cx.fillStyle = g; cx.fillRect(railX - 48, 0, W - railX + 48, H);
+      }
       const chapIdx = p < 0.17 ? 0 : p < 0.38 ? 1 : p < 0.55 ? 2 : p < 0.72 ? 3 : p < 0.88 ? 4 : 5;
       dots.forEach((d, i) => { d.classList.toggle("on", i === chapIdx); d.setAttribute("aria-current", i === chapIdx ? "step" : "false"); });
       hint.style.opacity = String(1 - sg(p, 0, 0.03));
@@ -228,6 +239,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = cv.clientWidth; H = cv.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; mob = W < 760;
+      railX = !mob && rail && rail.offsetParent ? rail.getBoundingClientRect().left - cv.getBoundingClientRect().left - 24 : 0;
       draw();
     };
     let raf = 0;
