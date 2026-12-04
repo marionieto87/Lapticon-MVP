@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AppNav } from "@/components/AppNav";
 import { LangToggle } from "@/components/LangToggle";
 import { getDict } from "@/lib/lang";
 import { requireUser } from "@/lib/supabase/server";
@@ -15,20 +16,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       <header>
         <div className="wrap bar">
-          <Link className="logo" href="/"><i aria-hidden="true" />Lapticon</Link>
+          <Link className="logo" href="/" aria-label="Lapticon">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="Lapticon" width={600} height={477} />
+          </Link>
           <span className="hint" style={{ marginLeft: "auto" }}>{t.hello}{name ? `, ${name}` : ""}</span>
           <LangToggle lang={lang} />
           <form action={signOut}><button className="btn btn-ghost btn-sm" type="submit">{t.logout}</button></form>
         </div>
       </header>
       <div className="container">
-        <nav className="app-nav" aria-label="Lapticon">
-          <Link href="/app">{t.app_explore}</Link>
-          <Link href="/app/mis-encargos">{t.app_my_requests}</Link>
-          <Link href="/app/viajes">{t.app_my_trips}</Link>
-          <Link className="push btn btn-ghost btn-sm" href="/app/viajes/nuevo">{t.app_new_trip}</Link>
-          <Link className="btn btn-main btn-sm" href="/app/encargos/nuevo">{t.app_new_request}</Link>
-        </nav>
+        <AppNav
+          tabs={[
+            { href: "/app", label: t.app_explore },
+            { href: "/app/mis-encargos", label: t.app_my_requests },
+            { href: "/app/viajes", label: t.app_my_trips },
+          ]}
+          newTrip={{ href: "/app/viajes/nuevo", label: t.app_new_trip }}
+          newRequest={{ href: "/app/encargos/nuevo", label: t.app_new_request }}
+        />
         {children}
       </div>
     </>

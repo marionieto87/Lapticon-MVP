@@ -333,6 +333,8 @@ const es = {
     cta_travel: "Lleva un encargo",
     cta_send_q: "¿Necesitas algo? Publica tu encargo",
     hint: "Desliza",
+    skip: "Saltar animación",
+    chapters: ["Inicio", "Documentos", "Tecnología", "Sabores", "Confianza", "Viajeros"],
   },
 };
 
@@ -659,6 +661,8 @@ const en: Dict = {
     cta_travel: "Carry a request",
     cta_send_q: "Need something? Post your request",
     hint: "Scroll",
+    skip: "Skip intro",
+    chapters: ["Start", "Documents", "Tech", "Flavors", "Trust", "Travelers"],
   },
 };
 

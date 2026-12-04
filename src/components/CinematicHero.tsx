@@ -31,6 +31,8 @@ export type CineCopy = {
   cta_travel: string;
   cta_send_q: string;
   hint: string;
+  skip: string;
+  chapters: string[];
 };
 
 const N = 96;
@@ -39,11 +41,13 @@ type Seq = (typeof SEQ)[number];
 // where each item sits inside the open suitcase (last frame), for the zoom-in
 const PT: Partial<Record<Seq, [number, number]>> = { d: [0.66, 0.55], a: [0.51, 0.64], r: [0.58, 0.6] };
 // caption windows on the 0..1 scroll progress: [fade in start, fully in, fade out start]
+// scroll progress to land on when a chapter label is clicked
+const JUMP = [0, 0.29, 0.465, 0.635, 0.8, 0.95];
 const CAP: [number, number, number][] = [
   [-1, 0, 0.12], [0.22, 0.24, 0.35], [0.4, 0.42, 0.52], [0.57, 0.59, 0.69], [0.74, 0.76, 0.85], [0.9, 0.92, 2],
 ];
 
-export function CinematicHero({ t, sendHref, travelHref }: { t: CineCopy; sendHref: string; travelHref: string }) {
+export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: { t: CineCopy; sendHref: string; travelHref: string; ctaSend: string; ctaTravel: string }) {
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -52,8 +56,10 @@ export function CinematicHero({ t, sendHref, travelHref }: { t: CineCopy; sendHr
     const cv = canvasRef.current!;
     const cx = cv.getContext("2d")!;
     const caps = Array.from(stage.querySelectorAll<HTMLElement>(".cine-cap"));
-    const dots = Array.from(stage.querySelectorAll<HTMLElement>(".cine-prog b"));
+    const dots = Array.from(stage.querySelectorAll<HTMLElement>(".cine-rail button"));
     const hint = stage.querySelector<HTMLElement>(".cine-hint")!;
+    const bar = stage.querySelector<HTMLElement>(".cine-bar i")!;
+    const dock = stage.querySelector<HTMLElement>(".cine-dock")!;
 
     const imgs: Record<string, HTMLImageElement[]> = {};
     const pad = (n: number) => String(n).padStart(2, "0");
@@ -149,8 +155,11 @@ export function CinematicHero({ t, sendHref, travelHref }: { t: CineCopy; sendHr
         e.style.transform = mob ? `translateY(${dy}px)` : `translateY(calc(-50% + ${dy}px))`;
       });
       const cur = p < 0.17 ? 0 : p < 0.38 ? 1 : p < 0.55 ? 2 : p < 0.72 ? 3 : p < 0.88 ? 4 : 5;
-      dots.forEach((d, i) => d.classList.toggle("on", i === cur));
+      dots.forEach((d, i) => { d.classList.toggle("on", i === cur); d.setAttribute("aria-current", i === cur ? "step" : "false"); });
       hint.style.opacity = String(1 - sg(p, 0, 0.03));
+      bar.style.transform = `scaleX(${p})`;
+      // the floating call to action shows while the product clips play
+      dock.classList.toggle("on", p > 0.13 && p < 0.88);
     }
 
     const size = () => {
@@ -169,6 +178,16 @@ export function CinematicHero({ t, sendHref, travelHref }: { t: CineCopy; sendHr
     size();
     return () => { alive = false; removeEventListener("scroll", onScroll); removeEventListener("resize", size); cancelAnimationFrame(raf); };
   }, []);
+
+  const jump = (i: number) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const sticky = el.querySelector<HTMLElement>(".cine-sticky")!;
+    const headerH = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: top - headerH + JUMP[i] * (el.offsetHeight - sticky.offsetHeight), behavior: reduce ? "auto" : "smooth" });
+  };
 
   return (
     <section className="cine" ref={stageRef} aria-label={t.hero_title}>
@@ -196,8 +215,18 @@ export function CinematicHero({ t, sendHref, travelHref }: { t: CineCopy; sendHr
             <Link className="cine-link" href={sendHref}>{t.cta_send_q}</Link>
           </div>
         </div>
+        <div className="cine-bar" aria-hidden="true"><i /></div>
+        <a className="cine-skip" href="#como">{t.skip}</a>
         <div className="cine-hint" aria-hidden="true">{t.hint}<i /></div>
-        <div className="cine-prog" aria-hidden="true"><b /><b /><b /><b /><b /><b /></div>
+        <nav className="cine-rail" aria-label={t.hero_title}>
+          {t.chapters.map((c, i) => (
+            <button key={c} type="button" onClick={() => jump(i)}>{c}</button>
+          ))}
+        </nav>
+        <div className="cine-dock">
+          <Link className="btn btn-main" href={sendHref}>{ctaSend}</Link>
+          <Link className="cine-dock-alt" href={travelHref}>{ctaTravel}</Link>
+        </div>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CinematicHero } from "@/components/CinematicHero";
+import { Reveal } from "@/components/Reveal";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { getDict } from "@/lib/lang";
 import { requireUser } from "@/lib/supabase/server";
@@ -17,6 +18,8 @@ export default async function Landing() {
           t={t.cine}
           sendHref={user ? "/app/encargos/nuevo" : start}
           travelHref={user ? "/app/viajes/nuevo" : start}
+          ctaSend={t.cine.cta_send}
+          ctaTravel={t.cine.cta_travel}
         />
 
         <section id="como">
@@ -34,6 +37,7 @@ export default async function Landing() {
                   <li><div><b>{t.s3_t}</b><span>{t.s3_d}</span></div></li>
                   <li><div><b>{t.s4_t}</b><span>{t.s4_d}</span></div></li>
                 </ol>
+                <div className="panel-cta"><Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.cta_send}</Link></div>
               </div>
               <div className="panel">
                 <h3>{t.how_travel_t} <small>{t.how_travel_where}</small></h3>
@@ -43,6 +47,7 @@ export default async function Landing() {
                   <li><div><b>{t.t3_t}</b><span>{t.t3_d}</span></div></li>
                   <li><div><b>{t.t4_t}</b><span>{t.t4_d}</span></div></li>
                 </ol>
+                <div className="panel-cta"><Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.cta_travel}</Link></div>
               </div>
             </div>
           </div>
@@ -132,7 +137,7 @@ export default async function Landing() {
             </div>
             <div className="trust">
               <div>
-                <h3><span className="stars" aria-hidden="true">★★★★★</span><br />{t.tr1_t}</h3>
+                <h3>{t.tr1_t}</h3>
                 <p>{t.tr1_d}</p>
               </div>
               <div><h3>{t.tr2_t}</h3><p>{t.tr2_d}</p></div>
@@ -173,13 +178,14 @@ export default async function Landing() {
               <p>{t.price_d}</p>
             </div>
             <div style={{ alignSelf: "center" }}>
-              <Link className="btn btn-main" href={start} style={{ background: "var(--soft)", color: "#053D57" }}>
+              <Link className="btn btn-main" href={start}>
                 {user ? t.nav_app : t.price_cta}
               </Link>
             </div>
           </div>
         </section>
       </main>
+      <Reveal />
       <SiteFooter t={t} />
     </>
   );

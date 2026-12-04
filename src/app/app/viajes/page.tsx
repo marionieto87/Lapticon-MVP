@@ -17,7 +17,7 @@ export default async function MyTrips() {
         <Link className="btn btn-main" href="/app/viajes/nuevo">{t.app_new_trip}</Link>
       </div>
       {trips.length === 0 ? (
-        <p className="empty">{t.my_trips_empty}</p>
+        <div className="empty"><p>{t.my_trips_empty}</p><Link className="btn btn-main btn-sm" href="/app/viajes/nuevo">{t.app_new_trip}</Link></div>
       ) : (
         <div className="list">
           {trips.map((tr) => (

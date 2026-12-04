@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthAside } from "@/components/AuthAside";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getDict } from "@/lib/lang";
 import { signIn } from "./actions";
@@ -10,6 +11,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <>
       <SiteHeader t={t} lang={lang} signedIn={false} />
       <main className="container auth">
+        <div className="auth-split">
+          <AuthAside t={t} />
         <form action={signIn} className="card narrow stack">
           <div>
             <h1 style={{ fontSize: "2rem" }}>{t.login_title}</h1>
@@ -27,6 +30,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <button className="btn btn-main" type="submit">{t.login_btn}</button>
           <p className="hint">{t.no_account} <Link href="/registro">{t.nav_signup}</Link></p>
         </form>
+        </div>
       </main>
     </>
   );
