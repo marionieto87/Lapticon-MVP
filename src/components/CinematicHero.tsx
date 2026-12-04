@@ -220,7 +220,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         <div className="cine-hint" aria-hidden="true">{t.hint}<i /></div>
         <nav className="cine-rail" aria-label={t.hero_title}>
           {t.chapters.map((c, i) => (
-            <button key={c} type="button" onClick={() => jump(i)}>{c}</button>
+            <button key={c} type="button" onClick={() => jump(i)}><span>{c}</span></button>
           ))}
         </nav>
         <div className="cine-dock">

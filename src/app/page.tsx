@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CinematicHero } from "@/components/CinematicHero";
 import { Reveal } from "@/components/Reveal";
+import { NavSpy } from "@/components/NavSpy";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { getDict } from "@/lib/lang";
 import { requireUser } from "@/lib/supabase/server";
@@ -27,6 +28,7 @@ export default async function Landing() {
             <div className="sec-head">
               <p className="eyebrow">{t.how_eyebrow}</p>
               <h2>{t.how_title}</h2>
+              <p>{t.how_lead}</p>
             </div>
             <div className="two">
               <div className="panel">
@@ -86,10 +88,6 @@ export default async function Landing() {
               <h2>{t.m_title}</h2>
               <p>{t.m_what_lead}</p>
             </div>
-            <div className="ctas" style={{ marginBottom: 32 }}>
-              <Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.m_cta_send}</Link>
-              <Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.m_cta_travel}</Link>
-            </div>
             <div className="two">
               <div className="panel">
                 <h3>{t.m_how_send_t} <small>{t.m_how_send_where}</small></h3>
@@ -99,6 +97,7 @@ export default async function Landing() {
                   <li><div><b>{t.m_s3_t}</b><span>{t.m_s3_d}</span></div></li>
                   <li><div><b>{t.m_s4_t}</b><span>{t.m_s4_d}</span></div></li>
                 </ol>
+                <div className="panel-cta"><Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.m_cta_send}</Link></div>
               </div>
               <div className="panel">
                 <h3>{t.m_how_travel_t} <small>{t.m_how_travel_where}</small></h3>
@@ -108,9 +107,10 @@ export default async function Landing() {
                   <li><div><b>{t.m_t3_t}</b><span>{t.m_t3_d}</span></div></li>
                   <li><div><b>{t.m_t4_t}</b><span>{t.m_t4_d}</span></div></li>
                 </ol>
+                <div className="panel-cta"><Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.m_cta_travel}</Link></div>
               </div>
             </div>
-            <div className="rules" style={{ marginTop: 32 }}>
+            <div className="rules rules-gap">
               <div className="rule ok">
                 <span className="pill">{t.ok_pill}</span>
                 <ul><li>{t.m_ok_1}</li><li>{t.m_ok_2}</li><li>{t.m_ok_3}</li></ul>
@@ -134,6 +134,7 @@ export default async function Landing() {
             <div className="sec-head">
               <p className="eyebrow">{t.trust_eyebrow}</p>
               <h2>{t.trust_title}</h2>
+              <p>{t.trust_lead}</p>
             </div>
             <div className="trust">
               <div>
@@ -152,6 +153,7 @@ export default async function Landing() {
             <div className="sec-head">
               <p className="eyebrow">{t.faq_eyebrow}</p>
               <h2>{t.faq_title}</h2>
+              <p>{t.faq_lead} <a href="https://instagram.com/lapticon" target="_blank" rel="noopener noreferrer">{t.faq_contact}</a></p>
             </div>
             <div className="faq">
               {t.faq.map((g) => (
@@ -177,15 +179,25 @@ export default async function Landing() {
               <h2>{t.price_title}</h2>
               <p>{t.price_d}</p>
             </div>
-            <div style={{ alignSelf: "center" }}>
-              <Link className="btn btn-main" href={start}>
-                {user ? t.nav_app : t.price_cta}
-              </Link>
+            <div className="receipt">
+              <p className="receipt-t">{t.ex_title}</p>
+              <dl>
+                <div><dt>{t.ex_item}</dt><dd>USD 200</dd></div>
+                <div><dt>{t.ex_fee}</dt><dd>USD 30</dd></div>
+                <div><dt>{t.ex_lap}</dt><dd>{t.ex_free}</dd></div>
+                <div className="total"><dt>{t.ex_total}</dt><dd>USD 230</dd></div>
+              </dl>
+              <p className="receipt-n">{t.ex_note}</p>
+              <div className="receipt-cta">
+                <Link className="btn btn-main" href={start}>{user ? t.nav_app : t.price_cta}</Link>
+                <Link className="receipt-link" href={user ? "/app/viajes/nuevo" : start}>{t.cine.cta_travel_q}</Link>
+              </div>
             </div>
           </div>
         </section>
       </main>
       <Reveal />
+      <NavSpy />
       <SiteFooter t={t} />
     </>
   );
