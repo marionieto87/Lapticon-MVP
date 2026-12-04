@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CategoryArt } from "@/components/CategoryArt";
 import { notFound } from "next/navigation";
 import { LevelBadge, Stars, StatusBadge } from "@/components/Badges";
 import { formatDate, formatMoney, type Dict } from "@/lib/i18n";
@@ -7,14 +8,14 @@ import { photoUrl, statsFor, today, type Request, type Stats, type Trip } from "
 import { requireUser } from "@/lib/supabase/server";
 import { advance, rate } from "../actions";
 
-function Person({ label, stats, t }: { label: string; stats?: Stats; t: Dict }) {
+function Person({ label, stats, t, as = "requester" }: { label: string; stats?: Stats; t: Dict; as?: "requester" | "traveler" }) {
   if (!stats) return null;
   return (
     <div className="stack" style={{ gap: 6 }}>
       <span className="eyebrow">{label}</span>
       <div className="person">
         <b>{stats.full_name}</b>
-        <LevelBadge stats={stats} t={t} />
+        <LevelBadge stats={stats} t={t} as={as} />
         <Stars stats={stats} t={t} />
       </div>
       <span className="hint">
@@ -75,10 +76,10 @@ export default async function RequestDetail({ params, searchParams }: {
       <Link href="/app" className="hint">← {t.back}</Link>
       {errorText && <p className="error">{errorText}</p>}
       <div className="detail">
-        <div className="stack">
+        <div className="stack detail-media">
           <div className="photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {photo ? <img src={photo} alt={r.title} /> : <span>{t[`cat_${r.category}`]}</span>}
+            {photo ? <img src={photo} alt={r.title} /> : <CategoryArt category={r.category} label={t.no_photo} />}
           </div>
           {r.description && <p>{r.description}</p>}
         </div>
@@ -106,7 +107,7 @@ export default async function RequestDetail({ params, searchParams }: {
 
           <div className="card stack">
             <Person label={t.d_requested_by} stats={stats.get(r.requester_id)} t={t} />
-            {r.traveler_id && <Person label={t.d_carried_by} stats={stats.get(r.traveler_id)} t={t} />}
+            {r.traveler_id && <Person label={t.d_carried_by} stats={stats.get(r.traveler_id)} t={t} as="traveler" />}
             {contact && (
               <div className="stack" style={{ gap: 4 }}>
                 <span className="eyebrow">{t.d_contact}</span>
@@ -176,6 +177,7 @@ export default async function RequestDetail({ params, searchParams }: {
           {/* Progress after acceptance */}
           {(isRequester || isTraveler) && ["accepted", "handed_over", "in_transit"].includes(r.status) && (
             <div className="card row">
+              {r.status === "in_transit" && isTraveler && <p className="hint">{t.wait_delivery}</p>}
               {r.status === "accepted" && <Step id={r.id} next="handed_over" label={t.act_handed_over} />}
               {r.status === "handed_over" && isTraveler && <Step id={r.id} next="in_transit" label={t.act_in_transit} />}
               {["handed_over", "in_transit"].includes(r.status) && isRequester && <Step id={r.id} next="delivered" label={t.act_delivered} />}
