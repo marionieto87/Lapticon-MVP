@@ -82,6 +82,15 @@ export function FlightPath({ from, to, mode = "land", story = false }: { from: s
     const on = () => { if (Math.abs(target() - cur) > 0.2) intro = false; if (!raf) raf = requestAnimationFrame(tick); };
     // redraw when frames arrive
     imgs.forEach((im) => { if (!im.complete) im.addEventListener("load", () => { shown = -1; on(); }, { once: true }); });
+    if (pin) {
+      // the pinned story drives the flight itself, already eased
+      let last = 0;
+      const drive = (e: Event) => { last = (e as CustomEvent<number>).detail; place(still ? 1 : last); };
+      pin.addEventListener("fsprogress", drive);
+      imgs.forEach((im) => { if (!im.complete) im.addEventListener("load", () => { shown = -1; place(still ? 1 : last); }, { once: true }); });
+      place(still ? 1 : 0);
+      return () => pin.removeEventListener("fsprogress", drive);
+    }
     addEventListener("scroll", on, { passive: true });
     addEventListener("resize", on);
     tick();

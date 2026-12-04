@@ -27,11 +27,7 @@ export default async function Landing() {
         <section id="como" className="has-story">
           <FlightStory
             from="MIA" to="BOG"
-            head={<div className="sec-head">
-              <p className="eyebrow">{t.how_eyebrow}</p>
-              <h2>{t.how_title}</h2>
-              <p>{t.how_lead}</p>
-            </div>}
+            eyebrow={t.how_eyebrow} title={t.how_title} lead={t.how_lead}
             steps={[{ t: t.s1_t, d: t.s1_d }, { t: t.s2_t, d: t.s2_d }, { t: t.s3_t, d: t.s3_d }, { t: t.s4_t, d: t.s4_d }]}
           />
           <div className="wrap">
@@ -89,11 +85,7 @@ export default async function Landing() {
         <section id="montreal" className="has-story">
           <FlightStory
             from="BOG" to="YUL"
-            head={<div className="sec-head">
-              <p className="eyebrow">{t.m_eyebrow}</p>
-              <h2>{t.m_title}</h2>
-              <p>{t.m_what_lead}</p>
-            </div>}
+            eyebrow={t.m_eyebrow} title={t.m_title} lead={t.m_what_lead}
             steps={[{ t: t.m_s1_t, d: t.m_s1_d }, { t: t.m_s2_t, d: t.m_s2_d }, { t: t.m_s3_t, d: t.m_s3_d }, { t: t.m_s4_t, d: t.m_s4_d }]}
           />
           <div className="wrap">
