@@ -7,16 +7,23 @@ import { useEffect, useRef } from "react";
 // back into the plane and it climbs away. Only transform, opacity and a
 // small canvas change; with reduced motion it rests on the final frame.
 const D = "M 0 30 C 260 18, 560 40, 760 96 S 880 150, 940 150 L 1020 150";
-const N = 78, FLY = 34; // frames 0-33 fly, 34-77 land and unfold
-const SRC = (i: number) => `/cine/avion/${String(i).padStart(2, "0")}.webp`;
+// each kit is a clip cut from Carlos's videos: the first `fly` frames fly,
+// the rest land and unfold (sombrero for Bogotá → Montreal, earbuds for Miami → Bogotá)
+const KITS = {
+  hat: { dir: "/cine/avion/", n: 78, fly: 34 },
+  buds: { dir: "/cine/audifonos/", n: 96, fly: 30 },
+} as const;
+export type Kit = keyof typeof KITS;
 
-let cache: HTMLImageElement[] | null = null;
-const frames = () => {
-  if (!cache) cache = Array.from({ length: N }, (_, i) => { const im = new Image(); im.decoding = "async"; im.src = SRC(i); return im; });
-  return cache;
+const cache: Partial<Record<Kit, HTMLImageElement[]>> = {};
+const frames = (kit: Kit) => {
+  const k = KITS[kit];
+  return (cache[kit] ??= Array.from({ length: k.n }, (_, i) => {
+    const im = new Image(); im.decoding = "async"; im.src = `${k.dir}${String(i).padStart(2, "0")}.webp`; return im;
+  }));
 };
 
-export function FlightPath({ from, to, mode = "land", story = false }: { from: string; to: string; mode?: "land" | "takeoff"; story?: boolean }) {
+export function FlightPath({ from, to, mode = "land", story = false, kit = "hat" }: { from: string; to: string; mode?: "land" | "takeoff"; story?: boolean; kit?: Kit }) {
   const box = useRef<HTMLDivElement>(null);
   const path = useRef<SVGPathElement>(null);
   const trail = useRef<SVGPathElement>(null);
@@ -25,7 +32,8 @@ export function FlightPath({ from, to, mode = "land", story = false }: { from: s
   useEffect(() => {
     const el = box.current!, p = path.current!, tr = trail.current!, cv = plane.current!;
     const cx = cv.getContext("2d")!;
-    const imgs = frames();
+    const imgs = frames(kit);
+    const { n: N, fly: FLY } = KITS[kit];
     const len = p.getTotalLength();
     tr.style.strokeDasharray = `${len}`;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -95,10 +103,10 @@ export function FlightPath({ from, to, mode = "land", story = false }: { from: s
     addEventListener("resize", on);
     tick();
     return () => { removeEventListener("scroll", on); removeEventListener("resize", on); cancelAnimationFrame(raf); };
-  }, [mode, story]);
+  }, [mode, story, kit]);
 
   return (
-    <div className={`flight flight-${mode}${story ? " flight-story" : ""}`} ref={box} aria-hidden="true">
+    <div className={`flight flight-${mode} flight-${kit}${story ? " flight-story" : ""}`} ref={box} aria-hidden="true">
       <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
         <path d={D} className="flight-route" vectorEffect="non-scaling-stroke" />
         <path d={D} className="flight-trail" ref={trail} vectorEffect="non-scaling-stroke" />

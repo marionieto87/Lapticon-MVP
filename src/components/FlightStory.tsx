@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { FlightPath } from "./FlightPath";
+import { FlightPath, type Kit } from "./FlightPath";
 
 // Like the cover: the section pins while you scroll. Big captions travel up
 // with the scroll (the section title first, then each step), one leaving as
 // the next arrives, while the paper plane flies the route frame by frame and
 // lands as a sombrero vueltiao on the last step. Full panels follow.
-export function FlightStory({ from, to, eyebrow, title, lead, steps }: {
-  from: string; to: string; eyebrow: string; title: string; lead: string; steps: { t: string; d: string }[];
+export function FlightStory({ from, to, eyebrow, title, lead, steps, kit = "hat" }: {
+  from: string; to: string; kit?: Kit; eyebrow: string; title: string; lead: string; steps: { t: string; d: string }[];
 }) {
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -72,7 +72,7 @@ export function FlightStory({ from, to, eyebrow, title, lead, steps }: {
               </div>
             ))}
           </div>
-          <div className="fs-fly"><FlightPath from={from} to={to} story /></div>
+          <div className="fs-fly"><FlightPath from={from} to={to} story kit={kit} /></div>
         </div>
       </div>
     </div>

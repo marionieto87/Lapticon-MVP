@@ -511,3 +511,4 @@ section.has-story { padding-top: 0; }
   .fs-cap p { font-size: 1.02rem; margin-top: 12px; }
 }
 .fs.still .fs-caps { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.flight-buds .flight-plane { filter: drop-shadow(0 10px 12px rgba(5,61,87,.3)); }
