@@ -35,8 +35,8 @@ export type CineCopy = {
   chapters: string[];
 };
 
-// phones get a lighter set (48 frames at 640px) so memory and data stay low
-const N_FULL = 96, N_SMALL = 48;
+// phones get a lighter set (all 96 frames, at 640px) so memory and data stay low
+const N_FULL = 96, N_SMALL = 96;
 const SEQ = ["m", "d", "a", "c", "r"] as const;
 type Seq = (typeof SEQ)[number];
 // where each item sits inside the open suitcase (last frame), for the zoom-in
@@ -146,7 +146,11 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
     };
 
-    const progress = () => { const r = stage.getBoundingClientRect(); return cl((hh - r.top) / (r.height - H)); };
+    const target = () => { const r = stage.getBoundingClientRect(); return cl((hh - r.top) / (r.height - H)); };
+    // on phones the finger moves the page in jumps, so the picture eases toward the
+    // scroll position (like GSAP's "scrub") instead of snapping to it
+    let cur = -1;
+    const progress = () => (cur < 0 ? target() : cur);
 
     function draw() {
       const p = progress();
@@ -191,8 +195,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         const dy = (1 - o) * 14;
         e.style.transform = mob ? `translateY(${dy}px)` : `translateY(calc(-50% + ${dy}px))`;
       });
-      const cur = p < 0.17 ? 0 : p < 0.38 ? 1 : p < 0.55 ? 2 : p < 0.72 ? 3 : p < 0.88 ? 4 : 5;
-      dots.forEach((d, i) => { d.classList.toggle("on", i === cur); d.setAttribute("aria-current", i === cur ? "step" : "false"); });
+      const chapIdx = p < 0.17 ? 0 : p < 0.38 ? 1 : p < 0.55 ? 2 : p < 0.72 ? 3 : p < 0.88 ? 4 : 5;
+      dots.forEach((d, i) => { d.classList.toggle("on", i === chapIdx); d.setAttribute("aria-current", i === chapIdx ? "step" : "false"); });
       hint.style.opacity = String(1 - sg(p, 0, 0.03));
       bar.style.transform = `scaleX(${p})`;
       // the floating call to action shows while the product clips play
@@ -209,7 +213,16 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       draw();
     };
     let raf = 0;
-    function onScroll() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+    const tick = () => {
+      raf = 0;
+      const t = target();
+      if (cur < 0 || !small) cur = t;
+      else cur += (t - cur) * 0.14;
+      if (Math.abs(t - cur) < 0.0004) cur = t;
+      draw();
+      if (cur !== t) raf = requestAnimationFrame(tick);
+    };
+    function onScroll() { if (!raf) raf = requestAnimationFrame(tick); }
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", size);
     size();
