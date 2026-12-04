@@ -391,3 +391,41 @@ input[type="file"]::file-selector-button { font: 600 0.88rem var(--body); paddin
 .pass-stub span { font-size: 0.8rem; font-weight: 600; }
 @media (max-width: 560px) { .pass { grid-template-columns: 1fr auto; gap: 14px; } .pass-meta { grid-column: 1 / -1; grid-row: 2; } .pass-stub { padding-left: 16px; } .pass-route b { font-size: 1.6rem; } }
 @media (min-width: 900px) { .detail > .stack:first-child { position: sticky; top: 96px; align-self: start; } }
+/* ---- spacing & type pass 3 ---- */
+.eyebrow { font: 700 0.78rem/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--tag); }
+.band .eyebrow { color: var(--soft); }
+.sec-head { gap: 12px; margin-bottom: clamp(28px, 4vw, 48px); }
+.sec-head p { line-height: 1.5; }
+ol.steps { gap: 16px; }
+ol.steps b { line-height: 1.3; }
+ol.steps span { display: block; margin-top: 3px; font-size: 0.93rem; line-height: 1.45; }
+.panel h3 { margin-bottom: 18px; }
+.rule ul { display: grid; gap: 10px; }
+.trust h3 { line-height: 1.2; }
+.trust p { font-size: 0.95rem; line-height: 1.5; }
+.faq summary { line-height: 1.35; }
+.faq details p { line-height: 1.5; font-size: 0.95rem; }
+.req .ph { aspect-ratio: 16 / 10; }
+.req .body { gap: 6px; }
+.req .meta { line-height: 1.4; }
+.page { padding-block: 28px 64px; gap: 20px; }
+.page-head h1 { line-height: 1.05; }
+@media (max-width: 560px) {
+  section { padding-block: 56px; }
+  h2 { font-size: 1.95rem; }
+  .sec-head p { font-size: 1rem; }
+  .panel { padding: 22px 20px; }
+  .panel h3 { font-size: 1.1rem; }
+  .rule { padding: 20px; }
+  .trust { gap: 22px; }
+  .trust > div { padding-top: 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; }
+  .trust > div::before { grid-row: 1 / span 2; font-size: 1.5rem; margin: 2px 0 0; }
+  .faq { gap: 28px; }
+  .faq summary { padding: 14px 0; font-size: 0.97rem; }
+  .app-tabs a { padding: 8px 11px; font-size: 0.9rem; }
+  .page { padding-top: 20px; gap: 16px; }
+  .card { padding: 20px; }
+  .receipt { padding: 22px; }
+  .price { font-size: 3.6rem; margin: 6px 0 12px; }
+  footer { padding-top: 40px; }
+}

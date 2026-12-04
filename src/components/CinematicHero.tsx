@@ -81,10 +81,12 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const eio = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
     const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
     let W = 0, H = 0, dpr = 1, mob = false, hh = 0;
+    // phone layout: caption and picture are stacked as one centred group
+    let mTop = 18, mImgY = 0, lastCh = 0;
 
     // where a 16:9 frame sits at zoom 1
     const rect = () => {
-      if (mob) { const w = W * 1.55, h = (w * 9) / 16; const top = Math.max(H * 0.44, (H * 0.44 + H - h) / 2); return { x: (W - w) / 2 - W * 0.02, y: top, w, h }; }
+      if (mob) { const w = W * 1.55, h = (w * 9) / 16; return { x: (W - w) / 2 - W * 0.02, y: mImgY, w, h }; }
       const w = Math.min(W * 0.72, H * 1.9), h = (w * 9) / 16;
       return { x: W * 0.34 + (W * 0.66 - w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
     };
@@ -123,6 +125,16 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
 
     function draw() {
       const p = progress();
+      const ops = CAP.map(([a, b, c]) => Math.min(sg(p, a, b), 1 - sg(p, c, c + 0.02)));
+      if (mob) {
+        let sw = 0, sh = 0;
+        ops.forEach((o, i) => { if (o > 0) { sw += o; sh += o * caps[i].offsetHeight; } });
+        if (sw > 0) lastCh = sh / sw;
+        const h = (W * 1.55 * 9) / 16;
+        // the feathered frame shows roughly its middle 80 %, and the dock needs ~96px at the bottom
+        mTop = Math.max(18, (H - 96 - (lastCh + h * 0.78)) / 2);
+        mImgY = mTop + lastCh + 6 - h * 0.06;
+      }
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx.fillStyle = "#F2F1EF"; cx.fillRect(0, 0, W, H);
       const M = frame("m", 1);
@@ -147,8 +159,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         chap("c", 0.57, 0.57, 0.7) || xf("c", "r", 0.7, 0.74) || chap("r", 0.74, 0.74, 0.86) || back("r", 0.86, 0.9) || layer(M, 1);
 
       caps.forEach((e, i) => {
-        const [a, b, c] = CAP[i];
-        const o = Math.min(sg(p, a, b), 1 - sg(p, c, c + 0.02));
+        const o = ops[i];
+        e.style.top = mob ? `${mTop}px` : "";
         e.style.opacity = String(o);
         e.style.visibility = o < 0.02 ? "hidden" : "visible";
         const dy = (1 - o) * 14;
