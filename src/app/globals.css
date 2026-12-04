@@ -314,7 +314,7 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
 @media (max-width: 480px) { .hide-sm { display: none; } .bar { gap: 10px; } }
 
 /* cinematic cover: always on the light paper, whatever the theme, because the frames are light */
-.cine { position: relative; height: 620vh; padding: 0; background: #F2F1EF; color: #053D57; }
+.cine { position: relative; height: 1300vh; padding: 0; background: #F2F1EF; color: #053D57; }
 .cine-sticky { position: sticky; top: var(--hh, 0px); height: calc(100vh - var(--hh, 0px)); height: calc(100svh - var(--hh, 0px)); overflow: hidden; background: #F2F1EF; }
 .cine canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cine-cap { position: absolute; left: max(24px, calc((100vw - 1120px) / 2 + 16px)); top: 50%; width: min(33vw, 440px); transform: translateY(-50%); opacity: 0; visibility: hidden; will-change: opacity, transform; }
@@ -354,7 +354,7 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
   .cine-eyebrow { font-size: 11px; margin-bottom: 10px; }
   .cine-ctas { margin-top: 18px; gap: 10px 16px; }
   .cine-rail { display: none; }
-  .cine { height: 520vh; }
+  .cine { height: 800vh; }
   .cine-skip { top: auto; bottom: 22px; right: 16px; transition: opacity .3s; }
   .cine-sticky:has(.cine-dock.on) .cine-skip { opacity: 0; pointer-events: none; }
   .cine-dock { left: 16px; right: 16px; transform: translateY(16px); justify-content: space-between; }
