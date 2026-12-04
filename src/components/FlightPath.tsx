@@ -44,13 +44,13 @@ export function FlightPath({ from, to, mode = "land" }: { from: string; to: stri
       }
     };
     const place = (t: number) => {
-      // landing flies the route until 80 % and unfolds on the runway after;
+      // landing flies the route until 72 % and unfolds on the runway after;
       // takeoff folds up on the runway first and then climbs away (mirrored)
-      const fly = land ? Math.min(1, t / 0.8) : Math.max(0, (t - 0.2) / 0.8);
+      const fly = land ? Math.min(1, t / 0.72) : Math.max(0, (t - 0.28) / 0.72);
       const k = land ? fly : 1 - fly;
       const f = land
-        ? (t < 0.8 ? Math.round(fly * (FLY - 1)) : FLY + Math.round(((t - 0.8) / 0.2) * (N - 1 - FLY)))
-        : (t < 0.2 ? N - 1 - Math.round((t / 0.2) * (N - 1 - FLY)) : Math.round((1 - fly) * (FLY - 1)));
+        ? (t < 0.72 ? Math.round(fly * (FLY - 1)) : FLY + Math.round(((t - 0.72) / 0.28) * (N - 1 - FLY)))
+        : (t < 0.28 ? N - 1 - Math.round((t / 0.28) * (N - 1 - FLY)) : Math.round((1 - fly) * (FLY - 1)));
       const w = el.clientWidth, h = el.clientHeight;
       const a = p.getPointAtLength(len * k);
       const x = land ? (a.x * w) / 1200 : w - (a.x * w) / 1200;
