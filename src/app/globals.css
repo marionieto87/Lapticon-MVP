@@ -477,3 +477,33 @@ footer .foot-brand img { background: #F2F1EF; border-radius: 14px; padding: 10px
 .flight-takeoff .flight-to { right: 0; left: auto; bottom: auto; top: 0; }
 .flight-plane { position: absolute; left: 0; top: 0; width: 150px; height: auto; will-change: transform; filter: drop-shadow(0 8px 10px rgba(5,61,87,.16)); }
 @media (max-width: 760px) { .flight { height: 120px; margin: 0 0 24px; } .flight-plane { width: 96px; } }
+
+/* pinned flight story: the section holds still while the plane flies and the steps appear */
+section.has-story { padding-top: 0; }
+.fs { position: relative; height: 320vh; }
+.fs-sticky { position: sticky; top: var(--hh, 72px); height: calc(100svh - var(--hh, 72px)); display: flex; align-items: center; }
+.fs-sticky > .wrap { width: 100%; }
+.fs .sec-head { margin-bottom: 8px; }
+.flight-story { height: 200px; margin: 40px 0 8px; }
+.flight-story .flight-plane { width: 190px; }
+.flight-story .flight-from { top: -26px; }
+.fs-steps { list-style: none; margin: 0; padding: 0; display: grid; min-height: 104px; }
+.fs-step { grid-area: 1 / 1; display: flex; gap: 18px; align-items: flex-start; max-width: 40em; opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s cubic-bezier(.2,.7,.2,1); }
+.fs-step.on { opacity: 1; transform: none; }
+.fs-n { font: 800 2.4rem/1 var(--display); color: var(--tag); min-width: 2.2ch; }
+.fs-n small { font-size: .9rem; color: var(--muted); font-weight: 700; }
+.fs-step b { display: block; font: 800 1.35rem/1.2 var(--display); color: var(--ink); }
+.fs-step span { display: block; color: var(--muted); margin-top: 4px; font-size: 1.05rem; }
+.fs.still { height: auto; }
+.fs.still .fs-sticky { position: relative; top: 0; height: auto; padding-block: 24px; }
+.fs.still .fs-steps { gap: 18px; }
+.fs.still .fs-step { grid-area: auto; opacity: 1; transform: none; }
+@media (max-width: 760px) {
+  .fs { height: 280vh; }
+  .flight-story { height: 150px; margin-top: 34px; }
+  .flight-story .flight-plane { width: 112px; }
+  .fs-n { font-size: 1.9rem; }
+  .fs-step b { font-size: 1.15rem; }
+  .fs-step span { font-size: .98rem; }
+}
+@media (prefers-reduced-motion: reduce) { .fs-step { transition: none; } }

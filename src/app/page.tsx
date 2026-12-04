@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CinematicHero } from "@/components/CinematicHero";
 import { Reveal } from "@/components/Reveal";
 import { NavSpy } from "@/components/NavSpy";
-import { FlightPath } from "@/components/FlightPath";
+import { FlightStory } from "@/components/FlightStory";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { getDict } from "@/lib/lang";
 import { requireUser } from "@/lib/supabase/server";
@@ -24,14 +24,17 @@ export default async function Landing() {
           ctaTravel={t.cine.cta_travel}
         />
 
-        <section id="como">
-          <div className="wrap">
-            <div className="sec-head">
+        <section id="como" className="has-story">
+          <FlightStory
+            from="MIA" to="BOG"
+            head={<div className="sec-head">
               <p className="eyebrow">{t.how_eyebrow}</p>
               <h2>{t.how_title}</h2>
               <p>{t.how_lead}</p>
-            </div>
-            <FlightPath from="MIA" to="BOG" />
+            </div>}
+            steps={[{ t: t.s1_t, d: t.s1_d }, { t: t.s2_t, d: t.s2_d }, { t: t.s3_t, d: t.s3_d }, { t: t.s4_t, d: t.s4_d }]}
+          />
+          <div className="wrap">
             <div className="two">
               <div className="panel">
                 <h3>{t.how_send_t} <small>{t.how_send_where}</small></h3>
@@ -83,14 +86,17 @@ export default async function Landing() {
           </div>
         </section>
 
-        <section id="montreal">
-          <div className="wrap">
-            <div className="sec-head">
+        <section id="montreal" className="has-story">
+          <FlightStory
+            from="BOG" to="YUL"
+            head={<div className="sec-head">
               <p className="eyebrow">{t.m_eyebrow}</p>
               <h2>{t.m_title}</h2>
               <p>{t.m_what_lead}</p>
-            </div>
-            <FlightPath from="BOG" to="YUL" />
+            </div>}
+            steps={[{ t: t.m_s1_t, d: t.m_s1_d }, { t: t.m_s2_t, d: t.m_s2_d }, { t: t.m_s3_t, d: t.m_s3_d }, { t: t.m_s4_t, d: t.m_s4_d }]}
+          />
+          <div className="wrap">
             <div className="two">
               <div className="panel">
                 <h3>{t.m_how_send_t} <small>{t.m_how_send_where}</small></h3>

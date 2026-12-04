@@ -16,7 +16,7 @@ const frames = () => {
   return cache;
 };
 
-export function FlightPath({ from, to, mode = "land" }: { from: string; to: string; mode?: "land" | "takeoff" }) {
+export function FlightPath({ from, to, mode = "land", story = false }: { from: string; to: string; mode?: "land" | "takeoff"; story?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const path = useRef<SVGPathElement>(null);
   const trail = useRef<SVGPathElement>(null);
@@ -30,7 +30,7 @@ export function FlightPath({ from, to, mode = "land" }: { from: string; to: stri
     tr.style.strokeDasharray = `${len}`;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const land = mode === "land";
-    let cur = 0, raf = 0, intro = true, shown = -1;
+    let cur = 0, raf = 0, intro = !story, shown = -1;
     const paint = (i: number) => {
       // nearest frame that has arrived, so the plane never blinks out
       for (let d = 0; d < N; d++) {
@@ -60,7 +60,13 @@ export function FlightPath({ from, to, mode = "land" }: { from: string; to: stri
       tr.style.strokeDashoffset = `${land ? len * (1 - k) : -len * k}`;
       paint(Math.min(N - 1, Math.max(0, f)));
     };
+    // inside a pinned story the flight follows the pinned stage instead
+    const pin = story ? el.closest<HTMLElement>(".fs") : null;
     const target = () => {
+      if (pin) {
+        const r = pin.getBoundingClientRect();
+        return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight) / 0.92));
+      }
       const r = el.getBoundingClientRect(), H = innerHeight;
       return Math.min(1, Math.max(0, (H * 0.95 - r.top) / (H * 0.7)));
     };
@@ -80,10 +86,10 @@ export function FlightPath({ from, to, mode = "land" }: { from: string; to: stri
     addEventListener("resize", on);
     tick();
     return () => { removeEventListener("scroll", on); removeEventListener("resize", on); cancelAnimationFrame(raf); };
-  }, [mode]);
+  }, [mode, story]);
 
   return (
-    <div className={`flight flight-${mode}`} ref={box} aria-hidden="true">
+    <div className={`flight flight-${mode}${story ? " flight-story" : ""}`} ref={box} aria-hidden="true">
       <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
         <path d={D} className="flight-route" vectorEffect="non-scaling-stroke" />
         <path d={D} className="flight-trail" ref={trail} vectorEffect="non-scaling-stroke" />
