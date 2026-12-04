@@ -74,7 +74,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
     <div className="page catalog">
       <div className="list-head">
         <h1>{t.explore_title}</h1>
-        <span className="chip">{shown.length} {t.results}</span>
+        <span className="chip">{shown.length} {shown.length === 1 ? t.result_1 : t.results}</span>
       </div>
 
       {trip && (

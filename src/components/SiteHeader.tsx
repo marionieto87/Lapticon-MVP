@@ -32,6 +32,7 @@ export function SiteHeader({ t, lang, signedIn, landing = false, current }: { t:
         ) : (
           <>
             <Link className="btn btn-ghost btn-sm hide-sm" href="/login">{t.nav_login}</Link>
+            <Link className="login-sm" href="/login">{t.nav_login_short}</Link>
             <Link className="btn btn-main btn-sm" href="/registro">{t.nav_signup}</Link>
           </>
         )}
@@ -44,8 +45,33 @@ export function SiteFooter({ t }: { t: Dict }) {
   return (
     <footer>
       <div className="wrap">
-        <p><b>Lapticon</b> · {t.foot_route}</p>
-        <p>{t.foot_legal}</p>
+        <div className="foot-grid">
+          <div className="foot-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="Lapticon" width={600} height={477} />
+            <p>{t.foot_tag}</p>
+          </div>
+          <div>
+            <h4>{t.foot_explore}</h4>
+            <a href="/#como">{t.nav_how}</a>
+            <a href="/#que">{t.nav_what}</a>
+            <a href="/#montreal">{t.nav_montreal}</a>
+            <a href="/#faq">{t.nav_faq}</a>
+          </div>
+          <div>
+            <h4>{t.foot_account}</h4>
+            <Link href="/login">{t.nav_login}</Link>
+            <Link href="/registro">{t.nav_signup}</Link>
+          </div>
+          <div>
+            <h4>{t.foot_follow}</h4>
+            <a href="https://instagram.com/lapticon" target="_blank" rel="noopener noreferrer">Instagram @lapticon</a>
+          </div>
+        </div>
+        <div className="foot-legal">
+          <p>{t.foot_route} · {t.foot_rights}</p>
+          <p>{t.foot_legal}</p>
+        </div>
       </div>
     </footer>
   );

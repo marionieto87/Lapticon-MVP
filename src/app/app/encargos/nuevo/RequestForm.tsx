@@ -90,14 +90,19 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
     setPhotoError(false);
   };
 
-  const hasPhoto = () => Boolean(prevPhoto || fileRef.current?.files?.length);
+  // The photo is optional (main, Dec 4): it can be removed after picking it.
+  const clearPhoto = () => {
+    if (fileRef.current) fileRef.current.value = "";
+    setPreview(null);
+    setPrevPhoto(null);
+    setPhotoError(false);
+  };
   /** Check only the fields of the step on screen before moving on. */
   const validStep = (n: number) => {
     const box = formRef.current!.querySelector<HTMLElement>(`[data-step="${n}"]`)!;
     for (const el of Array.from(box.querySelectorAll<HTMLInputElement>("input, select, textarea"))) {
       if (!el.checkValidity()) { el.reportValidity(); return false; }
     }
-    if (n === 1 && !hasPhoto()) { setPhotoError(true); box.querySelector<HTMLElement>(".photo-btn")?.focus(); return false; }
     return true;
   };
   const go = (n: number) => {
@@ -153,7 +158,7 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
         </label>
         {/* C1 + C2 photo */}
         <div className="field">
-          <span>{t.r_photo}</span>
+          <span>{t.r_photo} <span className="opt">{t.optional}</span></span>
           <div className={`photo-pick${photoError ? " has-error" : ""}`}>
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -166,6 +171,9 @@ export function RequestForm({ t, lang, action, minDate, initialRoute, prefill, p
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileRef.current?.click(); } }}>
                 {preview ? t.photo_change : t.photo_add}
               </label>
+              {(preview || prevPhoto) && (
+                <button type="button" className="file-clear" onClick={clearPhoto}>{t.r_photo_remove}</button>
+              )}
               <small className="hint">{prevPhoto ? t.photo_prev : t.r_photo_hint}</small>
             </div>
             <input ref={fileRef} id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1}

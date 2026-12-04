@@ -63,8 +63,7 @@ export async function createRequest(formData: FormData) {
     const prev = String(formData.get("photo_prev") ?? "");
     if (prev.startsWith(`${user.id}/`) && !prev.includes("..")) photo_path = prev;
   }
-  // C2: at least one photo.
-  if (!photo_path) back("photo_required");
+  // The photo is optional.
 
   const now = new Date().toISOString();
   const { data, error } = await supabase

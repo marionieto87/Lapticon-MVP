@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthAside } from "@/components/AuthAside";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PasswordField } from "@/components/PasswordField";
 import { CityPhone } from "@/components/CityPhone";
@@ -12,6 +13,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     <>
       <SiteHeader t={t} lang={lang} signedIn={false} current="signup" />
       <main className="container auth">
+        <div className="auth-split">
+          <AuthAside t={t} />
         <form action={signUp} className="card narrow stack">
           <div>
             <h1 style={{ fontSize: "2rem" }}>{t.signup_title}</h1>
@@ -36,6 +39,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           <button className="btn btn-main" type="submit">{t.signup_btn}</button>
           <p className="hint">{t.have_account} <Link href="/login">{t.nav_login}</Link></p>
         </form>
+        </div>
       </main>
     </>
   );
