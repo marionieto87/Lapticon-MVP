@@ -1,45 +1,64 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-// A strip between blocks where a plane flies its route while the strip
-// crosses the screen and touches down (or takes off) at the end. It sits
-// apart from the text so it never covers it. Only transform and opacity
-// change; with reduced motion the plane rests at the end of the route.
-const D = "M 0 30 C 260 18, 560 40, 760 96 S 940 150, 1000 150 L 1130 150";
+// A strip between blocks where Carlos's paper plane (frames cut from his
+// video) flies the route as the strip crosses the screen. Landing: it
+// touches down and unfolds into a sombrero vueltiao. Takeoff: the hat folds
+// back into the plane and it climbs away. Only transform, opacity and a
+// small canvas change; with reduced motion it rests on the final frame.
+const D = "M 0 30 C 260 18, 560 40, 760 96 S 880 150, 940 150 L 1020 150";
+const N = 78, FLY = 34; // frames 0-33 fly, 34-77 land and unfold
+const SRC = (i: number) => `/cine/avion/${String(i).padStart(2, "0")}.webp`;
+
+let cache: HTMLImageElement[] | null = null;
+const frames = () => {
+  if (!cache) cache = Array.from({ length: N }, (_, i) => { const im = new Image(); im.decoding = "async"; im.src = SRC(i); return im; });
+  return cache;
+};
 
 export function FlightPath({ from, to, mode = "land" }: { from: string; to: string; mode?: "land" | "takeoff" }) {
   const box = useRef<HTMLDivElement>(null);
   const path = useRef<SVGPathElement>(null);
   const trail = useRef<SVGPathElement>(null);
-  const plane = useRef<HTMLSpanElement>(null);
-  const hat = useRef<HTMLSpanElement>(null);
+  const plane = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const el = box.current!, p = path.current!, tr = trail.current!, pl = plane.current!, ht = hat.current;
+    const el = box.current!, p = path.current!, tr = trail.current!, cv = plane.current!;
+    const cx = cv.getContext("2d")!;
+    const imgs = frames();
     const len = p.getTotalLength();
     tr.style.strokeDasharray = `${len}`;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let cur = 0, raf = 0, intro = true;
-    const place = (t: number) => {
-      // takeoff runs the same route backwards: from the runway up into the sky
-      // landing: the paper plane flies the route up to 85 %, then unfolds
-      // into a sombrero vueltiao on the runway (the order has arrived)
-      const land = mode === "land", u = land ? Math.min(1, Math.max(0, (t - 0.85) / 0.15)) : 0;
-      const k = land ? Math.min(1, t / 0.85) : 1 - t;
-      const w = el.clientWidth, h = el.clientHeight, sx = w / 1200, sy = h / 180;
-      const a = p.getPointAtLength(len * k), b = p.getPointAtLength(Math.min(len, len * k + 2));
-      const c = p.getPointAtLength(Math.max(0, len * k - 2));
-      // takeoff is drawn mirrored: runway on the left, climbing to the right
-      const m = mode === "takeoff", dx = (b.x - c.x) * sx, dy = (b.y - c.y) * sy;
-      const ang = (Math.atan2(m ? -dy : dy, dx) * 180) / Math.PI, x = m ? w - a.x * sx : a.x * sx;
-      pl.style.transform = `translate(${x}px, ${a.y * sy}px) translate(-50%, -50%) rotate(${ang - u * 25}deg) scale(${1 - 0.7 * u}, ${1 - u})`;
-      pl.style.opacity = `${1 - u}`;
-      if (ht) {
-        const e = p.getPointAtLength(len);
-        ht.style.opacity = `${u}`;
-        ht.style.transform = `translate(${e.x * sx}px, ${e.y * sy}px) translate(-50%, -82%) perspective(400px) rotateX(${(1 - u) * 75}deg) rotate(${(1 - u) * -30}deg) scale(${0.35 + 0.65 * u})`;
+    const land = mode === "land";
+    let cur = 0, raf = 0, intro = true, shown = -1;
+    const paint = (i: number) => {
+      // nearest frame that has arrived, so the plane never blinks out
+      for (let d = 0; d < N; d++) {
+        for (const k of [i - d, i + d]) {
+          const im = imgs[k];
+          if (im && im.complete && im.naturalWidth) {
+            if (k !== shown) { cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); shown = k; }
+            return;
+          }
+        }
       }
-      tr.style.strokeDashoffset = `${mode === "land" ? len * (1 - k) : -len * k}`;
+    };
+    const place = (t: number) => {
+      // landing flies the route until 80 % and unfolds on the runway after;
+      // takeoff folds up on the runway first and then climbs away (mirrored)
+      const fly = land ? Math.min(1, t / 0.8) : Math.max(0, (t - 0.2) / 0.8);
+      const k = land ? fly : 1 - fly;
+      const f = land
+        ? (t < 0.8 ? Math.round(fly * (FLY - 1)) : FLY + Math.round(((t - 0.8) / 0.2) * (N - 1 - FLY)))
+        : (t < 0.2 ? N - 1 - Math.round((t / 0.2) * (N - 1 - FLY)) : Math.round((1 - fly) * (FLY - 1)));
+      const w = el.clientWidth, h = el.clientHeight;
+      const a = p.getPointAtLength(len * k);
+      const x = land ? (a.x * w) / 1200 : w - (a.x * w) / 1200;
+      cv.style.transform = `translate(${x}px, ${(a.y * h) / 180}px) translate(-50%, -78%)`;
+      // the plane fades in where the route starts and out where it leaves the strip
+      cv.style.opacity = `${land ? Math.min(1, fly / 0.08) : Math.min(1, (1 - fly) / 0.12)}`;
+      tr.style.strokeDashoffset = `${land ? len * (1 - k) : -len * k}`;
+      paint(Math.min(N - 1, Math.max(0, f)));
     };
     const target = () => {
       const r = el.getBoundingClientRect(), H = innerHeight;
@@ -55,6 +74,8 @@ export function FlightPath({ from, to, mode = "land" }: { from: string; to: stri
       if (cur !== t && !still) raf = requestAnimationFrame(tick);
     };
     const on = () => { if (Math.abs(target() - cur) > 0.2) intro = false; if (!raf) raf = requestAnimationFrame(tick); };
+    // redraw when frames arrive
+    imgs.forEach((im) => { if (!im.complete) im.addEventListener("load", () => { shown = -1; on(); }, { once: true }); });
     addEventListener("scroll", on, { passive: true });
     addEventListener("resize", on);
     tick();
@@ -67,32 +88,11 @@ export function FlightPath({ from, to, mode = "land" }: { from: string; to: stri
         <path d={D} className="flight-route" vectorEffect="non-scaling-stroke" />
         <path d={D} className="flight-trail" ref={trail} vectorEffect="non-scaling-stroke" />
         <path d={D} ref={path} fill="none" stroke="none" />
-        <line x1="960" y1="164" x2="1200" y2="164" className="flight-runway" vectorEffect="non-scaling-stroke" />
+        <line x1="880" y1="164" x2="1200" y2="164" className="flight-runway" vectorEffect="non-scaling-stroke" />
       </svg>
       <span className="flight-code flight-from">{from}</span>
       <span className="flight-code flight-to">{to}</span>
-      <span className="flight-plane" ref={plane}>
-        <svg viewBox="-30 -20 58 40" width="46" height="32">
-          <path d="M 27 0 L -27 -17 L -9 0 Z" fill="#006884" />
-          <path d="M 27 0 L -9 0 L -27 15 Z" fill="#053D57" />
-          <path d="M 27 0 L -9 0 L -15 9 Z" fill="#97BCC7" />
-        </svg>
-      </span>
-      {mode === "land" && (
-        <span className="flight-hat" ref={hat}>
-          {/* origami sombrero vueltiao: cream cane with black woven bands */}
-          <svg viewBox="0 0 120 64" width="118" height="63">
-            <path d="M 4 50 L 22 41 L 60 37 L 98 41 L 116 50 L 98 58 L 60 61 L 22 58 Z" fill="#EFE4C8" stroke="#1E1B18" strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M 16 50 L 30 44 L 60 41.5 L 90 44 L 104 50 L 90 55.5 L 60 57.5 L 30 55.5 Z" fill="none" stroke="#1E1B18" strokeWidth="2.5" />
-            <path d="M 28 50 L 38 46 L 60 44.5 L 82 46 L 92 50 L 82 53 L 60 54.5 L 38 53 Z" fill="none" stroke="#1E1B18" strokeWidth="1.5" strokeDasharray="4 3" />
-            <path d="M 40 48 L 45 14 L 60 9 L 75 14 L 80 48 L 60 51 Z" fill="#F6EEDB" stroke="#1E1B18" strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M 60 9 L 60 51 L 80 48 L 75 14 Z" fill="#E2D3AE" />
-            <path d="M 43 36 L 48 31 L 53 36 L 58 31 L 63 36 L 68 31 L 73 36 L 77 32" fill="none" stroke="#1E1B18" strokeWidth="2.2" />
-            <path d="M 44 24 L 76 24" stroke="#1E1B18" strokeWidth="3" />
-            <path d="M 46 18 L 74 18" stroke="#1E1B18" strokeWidth="1.5" />
-          </svg>
-        </span>
-      )}
+      <canvas className="flight-plane" ref={plane} width={258} height={156} />
     </div>
   );
 }
