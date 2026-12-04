@@ -145,9 +145,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     };
 
     // feathered mask so every frame melts into the page, whatever its zoom
-    const FW = small ? 640 : 1280, FH = small ? 360 : 720, fs = FW / 1280;
+    const FW = small ? 960 : 1280, FH = small ? 540 : 720, fs = FW / 1280;
     const tmp = document.createElement("canvas"); tmp.width = FW; tmp.height = FH;
     const tx = tmp.getContext("2d")!;
+    tx.imageSmoothingQuality = "high";
     const mask = document.createElement("canvas"); mask.width = FW; mask.height = FH;
     const mx = mask.getContext("2d")!; mx.filter = `blur(${46 * fs}px)`; mx.fillStyle = "#000"; mx.fillRect(110 * fs, 80 * fs, FW - 220 * fs, FH - 160 * fs);
 
@@ -186,7 +187,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         mTop = Math.max(18, (H - 96 - (lastCh + h * 0.78)) / 2);
         mImgY = mTop + lastCh + 6 - h * 0.06;
       }
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingQuality = "high";
       cx.fillStyle = "#F2F1EF"; cx.fillRect(0, 0, W, H);
       const M = frame("m", 1);
       const Z = 2.5;
