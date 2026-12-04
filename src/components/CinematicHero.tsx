@@ -179,7 +179,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         if (p >= a && p < b) { const k = eio(sg(p, a, b)); layer(frame(s, 1), 1 - sg(k, 0, 0.4), lerp(1, 0.85, k)); layer(M, sg(k, 0.55, 1), lerp(1.25, 1, k)); return true; }
         return false;
       };
-      if (p < 0.17) layer(frame("m", sg(p, 0.015, 0.15)), 1);
+      if (p < 0.17) layer(frame("m", sg(p, 0, 0.14)), 1);
       else chap("d", 0.17, 0.22, 0.36) || xf("d", "a", 0.36, 0.4) || chap("a", 0.4, 0.4, 0.53) || xf("a", "c", 0.53, 0.57) ||
         chap("c", 0.57, 0.57, 0.7) || xf("c", "r", 0.7, 0.74) || chap("r", 0.74, 0.74, 0.86) || back("r", 0.86, 0.9) || layer(M, 1);
 
