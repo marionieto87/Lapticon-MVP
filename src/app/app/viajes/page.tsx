@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FlightPath } from "@/components/FlightPath";
 import { formatDate } from "@/lib/i18n";
 import { getDict } from "@/lib/lang";
 import type { Trip } from "@/lib/data";
@@ -16,6 +17,7 @@ export default async function MyTrips() {
         <h1>{t.app_my_trips}</h1>
         <Link className="btn btn-main" href="/app/viajes/nuevo">{t.app_new_trip}</Link>
       </div>
+      <FlightPath from="BOG" to="YUL" mode="takeoff" />
       {trips.length === 0 ? (
         <div className="empty"><p>{t.my_trips_empty}</p><Link className="btn btn-main btn-sm" href="/app/viajes/nuevo">{t.app_new_trip}</Link></div>
       ) : (

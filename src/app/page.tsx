@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CinematicHero } from "@/components/CinematicHero";
 import { Reveal } from "@/components/Reveal";
 import { NavSpy } from "@/components/NavSpy";
+import { FlightPath } from "@/components/FlightPath";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { getDict } from "@/lib/lang";
 import { requireUser } from "@/lib/supabase/server";
@@ -30,6 +31,7 @@ export default async function Landing() {
               <h2>{t.how_title}</h2>
               <p>{t.how_lead}</p>
             </div>
+            <FlightPath from="MIA" to="BOG" />
             <div className="two">
               <div className="panel">
                 <h3>{t.how_send_t} <small>{t.how_send_where}</small></h3>
@@ -88,6 +90,7 @@ export default async function Landing() {
               <h2>{t.m_title}</h2>
               <p>{t.m_what_lead}</p>
             </div>
+            <FlightPath from="BOG" to="YUL" />
             <div className="two">
               <div className="panel">
                 <h3>{t.m_how_send_t} <small>{t.m_how_send_where}</small></h3>

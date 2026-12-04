@@ -463,3 +463,19 @@ footer .foot-brand img { background: #F2F1EF; border-radius: 14px; padding: 10px
 .cine.still .cine-sticky { position: relative; top: 0; }
 .cine.still .cine-rail, .cine.still .cine-bar, .cine.still .cine-dock, .cine.still .cine-hint, .cine.still .cine-skip { display: none; }
 @media (min-width: 761px) { .cine-cap:first-of-type { width: min(40vw, 540px); } }
+/* flight strip: a plane flies its route as the strip crosses the screen */
+.flight { position: relative; height: 180px; margin: 8px 0 36px; pointer-events: none; }
+.flight > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flight-route { fill: none; stroke: #97BCC7; stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; }
+.flight-trail { fill: none; stroke: #006884; stroke-width: 2.5; stroke-linecap: round; opacity: .6; }
+.flight-runway { stroke: #053D57; stroke-width: 3; stroke-dasharray: 18 10; opacity: .25; }
+.flight-code { position: absolute; font: 800 0.95rem var(--display); letter-spacing: .08em; color: var(--tag); }
+.flight-from { left: 0; top: 0; }
+.flight-to { right: 0; bottom: -10px; }
+.flight-takeoff > svg { transform: scaleX(-1); }
+.flight-takeoff .flight-from { left: 0; right: auto; top: auto; bottom: -6px; }
+.flight-takeoff .flight-to { right: 0; left: auto; bottom: auto; top: 0; }
+.flight-plane { position: absolute; left: 0; top: 0; will-change: transform; }
+.flight-hat { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; transform-origin: 50% 85%; }
+.flight-hat svg { display: block; filter: drop-shadow(0 6px 8px rgba(5,61,87,.18)); }
+@media (max-width: 760px) { .flight { height: 120px; margin: 0 0 24px; } .flight-plane svg { width: 34px; height: 24px; } .flight-hat svg { width: 70px; height: 38px; } .flight-hat { margin-left: -12px; } }

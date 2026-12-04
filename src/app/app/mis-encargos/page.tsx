@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FlightPath } from "@/components/FlightPath";
 import { RequestCard } from "@/components/RequestCard";
 import { getDict } from "@/lib/lang";
 import { photoUrl, type Request } from "@/lib/data";
@@ -26,6 +27,7 @@ export default async function MyRequests() {
   return (
     <div className="page">
       <div className="page-head"><h1>{t.app_my_requests}</h1></div>
+      <FlightPath from="BOG" to="YUL" />
       {grid((mine ?? []) as Request[], t.my_requests_empty, { href: "/app/encargos/nuevo", label: t.app_new_request })}
       <div className="page-head"><h2 style={{ fontSize: "1.5rem" }}>{t.my_carrying}</h2></div>
       {grid((carrying ?? []) as Request[], t.my_carrying_empty, { href: "/app", label: t.app_explore })}
