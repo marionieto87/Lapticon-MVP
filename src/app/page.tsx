@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CinematicHero } from "@/components/CinematicHero";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { getDict } from "@/lib/lang";
 import { requireUser } from "@/lib/supabase/server";
@@ -12,38 +13,11 @@ export default async function Landing() {
     <>
       <SiteHeader t={t} lang={lang} signedIn={!!user} landing />
       <main id="top">
-        <div className="wrap hero">
-          <div>
-            <p className="eyebrow">{t.hero_eyebrow}</p>
-            <h1>
-              {t.hero_title_a}
-            </h1>
-            <p className="lead">{t.hero_lead}</p>
-            <div className="ctas">
-              <Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.cta_send}</Link>
-              <Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.cta_travel}</Link>
-            </div>
-            <p className="route">
-              <b>MIA</b> Miami <span aria-hidden="true">→</span> <b>BOG</b> El Dorado · {t.route_pilot}
-            </p>
-            <p className="route" style={{ marginTop: 8 }}><a href="#montreal">{t.route_also}</a></p>
-          </div>
-
-          <div className="tag" aria-label={t.sample}>
-            <span className="sample">{t.sample}</span>
-            <div className="codes">MIA <span aria-hidden="true">✈</span> BOG</div>
-            <div className="cities"><span>Miami</span><span>Bogotá</span></div>
-            <hr />
-            <dl>
-              <div className="item"><dt>{t.tag_item}</dt><dd>{t.tag_item_v}</dd></div>
-              <div><dt>{t.tag_weight}</dt><dd>USD 249</dd></div>
-              <div><dt>{t.tag_size}</dt><dd>USD 37</dd></div>
-              <div><dt>{t.tag_offer}</dt><dd>USD 286</dd></div>
-              <div><dt>{t.tag_by}</dt><dd>{t.tag_by_v}</dd></div>
-            </dl>
-            <div className="barcode" aria-hidden="true" />
-          </div>
-        </div>
+        <CinematicHero
+          t={t.cine}
+          sendHref={user ? "/app/encargos/nuevo" : start}
+          travelHref={user ? "/app/viajes/nuevo" : start}
+        />
 
         <section id="como">
           <div className="wrap">

@@ -239,3 +239,33 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--sky); cursor: pointer; text-decoration: underline; }
 
 @media (max-width: 480px) { .hide-sm { display: none; } .bar { gap: 10px; } }
+
+/* cinematic cover: always on the light paper, whatever the theme, because the frames are light */
+.cine { position: relative; height: 1300vh; background: #F2F1EF; color: #053D57; }
+.cine-sticky { position: sticky; top: var(--hh, 0px); height: calc(100vh - var(--hh, 0px)); height: calc(100svh - var(--hh, 0px)); overflow: hidden; background: #F2F1EF; }
+.cine canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cine-cap { position: absolute; left: max(24px, calc((100vw - 1120px) / 2 + 16px)); top: 50%; width: min(36vw, 470px); transform: translateY(-50%); opacity: 0; visibility: hidden; will-change: opacity, transform; }
+.cine-cap:first-of-type { opacity: 1; visibility: visible; }
+.cine-eyebrow { font: 700 13px/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; color: #006884; margin: 0 0 14px; }
+.cine h1, .cine h2 { font-family: var(--display); font-weight: 800; letter-spacing: -.02em; line-height: 1.04; color: #053D57; margin: 0; }
+.cine h1 { font-size: clamp(38px, 4.6vw, 64px); }
+.cine h2 { font-size: clamp(32px, 3.6vw, 50px); }
+.cine-lead { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: #3d5f70; margin: 18px 0 0; max-width: 30em; }
+.cine-ctas { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 28px; }
+.cine .btn-main { background: #006884; color: #fff; }
+.cine-link { color: #053D57; font-weight: 700; text-decoration: none; border-bottom: 2px solid #97BCC7; padding-bottom: 2px; }
+.cine-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); font-size: 13px; font-weight: 600; color: #3d5f70; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cine-hint i { width: 2px; height: 28px; background: linear-gradient(#006884, transparent); animation: cine-drop 1.6s ease-in-out infinite; }
+@keyframes cine-drop { 0% { transform: scaleY(.2); transform-origin: top } 50% { transform: scaleY(1); transform-origin: top } 100% { transform: scaleY(.2); transform-origin: bottom } }
+.cine-prog { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+.cine-prog b { width: 7px; height: 7px; border-radius: 50%; background: #97BCC7; opacity: .5; transition: .3s; }
+.cine-prog b.on { background: #006884; opacity: 1; transform: scale(1.4); }
+@media (max-width: 760px) {
+  .cine-cap { left: 16px; right: 16px; width: auto; top: 22px; transform: none; }
+  .cine h1 { font-size: 34px; } .cine h2 { font-size: 28px; }
+  .cine-lead { font-size: 15px; margin-top: 10px; }
+  .cine-eyebrow { font-size: 11px; margin-bottom: 10px; }
+  .cine-ctas { margin-top: 18px; gap: 10px 16px; }
+  .cine-prog { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cine-hint i { animation: none; } }
