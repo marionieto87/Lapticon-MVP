@@ -64,6 +64,9 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const bar = stage.querySelector<HTMLElement>(".cine-bar i")!;
     const dock = stage.querySelector<HTMLElement>(".cine-dock")!;
 
+    // reduced motion: one still screen (open suitcase + first caption), no scrubbing
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) stage.classList.add("still");
     const small = window.matchMedia("(max-width: 759px)").matches ||
       !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const N = small ? N_SMALL : N_FULL;
@@ -87,6 +90,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     push("m", 0); push("m", N - 1);
     for (const s of SEQ) { push(s, 0); push(s, N - 1); }
     for (const step of [16, 8, 4, 2, 1]) for (const s of SEQ) for (let k = 0; k < N; k += step) push(s, k);
+    if (still) order.splice(0, order.length, ["m", N - 1]);
     let next = 0, active = 0;
     const pump = () => {
       while (alive && active < 6 && next < order.length) {
@@ -115,8 +119,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     // where a 16:9 frame sits at zoom 1
     const rect = () => {
       if (mob) { const w = W * 1.55, h = (w * 9) / 16; return { x: (W - w) / 2 - W * 0.02, y: mImgY, w, h }; }
-      const w = Math.min(W * 0.72, H * 1.9), h = (w * 9) / 16;
-      return { x: W * 0.34 + (W * 0.66 - w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
+      const w = Math.min(W * 0.66, H * 1.8), h = (w * 9) / 16;
+      return { x: W * 0.37 + (W * 0.63 - w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
     };
     // the two frames around the scroll position plus how far between them we are;
     // falls back to the nearest frame that has arrived, so the stage is never empty
@@ -166,7 +170,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const progress = () => (cur < 0 ? target() : cur);
 
     function draw() {
-      const p = progress();
+      const p = still ? 0 : progress();
       const ops = CAP.map(([a, b, c]) => Math.min(sg(p, a, b), 1 - sg(p, c, c + 0.02)));
       if (mob) {
         let sw = 0, sh = 0;
@@ -196,7 +200,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         if (p >= a && p < b) { const k = eio(sg(p, a, b)); layer(frame(s, 1), 1 - sg(k, 0, 0.4), lerp(1, 0.85, k)); layer(M, sg(k, 0.55, 1), lerp(1.25, 1, k)); return true; }
         return false;
       };
-      if (p < 0.17) layer(frame("m", sg(p, 0, 0.14)), 1);
+      if (still) layer(frame("m", 1), 1);
+      else if (p < 0.17) layer(frame("m", sg(p, 0, 0.14)), 1);
       else chap("d", 0.17, 0.22, 0.36) || xf("d", "a", 0.36, 0.4) || chap("a", 0.4, 0.4, 0.53) || xf("a", "c", 0.53, 0.57) ||
         chap("c", 0.57, 0.57, 0.7) || xf("c", "r", 0.7, 0.74) || chap("r", 0.74, 0.74, 0.86) || back("r", 0.86, 0.9) || layer(M, 1);
 
@@ -229,7 +234,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const tick = () => {
       raf = 0;
       const t = target();
-      if (cur < 0) cur = t;
+      if (cur < 0 || still) cur = t;
       else cur += (t - cur) * (small ? 0.14 : 0.2);
       if (Math.abs(t - cur) < 0.0004) cur = t;
       draw();

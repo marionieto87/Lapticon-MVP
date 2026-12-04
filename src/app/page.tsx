@@ -39,7 +39,7 @@ export default async function Landing() {
                   <li><div><b>{t.s3_t}</b><span>{t.s3_d}</span></div></li>
                   <li><div><b>{t.s4_t}</b><span>{t.s4_d}</span></div></li>
                 </ol>
-                <div className="panel-cta"><Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.cta_send}</Link></div>
+                <div className="panel-cta"><Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.cine.cta_send}</Link></div>
               </div>
               <div className="panel">
                 <h3>{t.how_travel_t} <small>{t.how_travel_where}</small></h3>
@@ -49,7 +49,7 @@ export default async function Landing() {
                   <li><div><b>{t.t3_t}</b><span>{t.t3_d}</span></div></li>
                   <li><div><b>{t.t4_t}</b><span>{t.t4_d}</span></div></li>
                 </ol>
-                <div className="panel-cta"><Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.cta_travel}</Link></div>
+                <div className="panel-cta"><Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.cine.cta_travel}</Link></div>
               </div>
             </div>
           </div>
@@ -97,7 +97,7 @@ export default async function Landing() {
                   <li><div><b>{t.m_s3_t}</b><span>{t.m_s3_d}</span></div></li>
                   <li><div><b>{t.m_s4_t}</b><span>{t.m_s4_d}</span></div></li>
                 </ol>
-                <div className="panel-cta"><Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.m_cta_send}</Link></div>
+                <div className="panel-cta"><Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.cine.cta_send}</Link></div>
               </div>
               <div className="panel">
                 <h3>{t.m_how_travel_t} <small>{t.m_how_travel_where}</small></h3>
@@ -107,7 +107,7 @@ export default async function Landing() {
                   <li><div><b>{t.m_t3_t}</b><span>{t.m_t3_d}</span></div></li>
                   <li><div><b>{t.m_t4_t}</b><span>{t.m_t4_d}</span></div></li>
                 </ol>
-                <div className="panel-cta"><Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.m_cta_travel}</Link></div>
+                <div className="panel-cta"><Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.cine.cta_travel}</Link></div>
               </div>
             </div>
             <div className="rules rules-gap">
@@ -171,13 +171,13 @@ export default async function Landing() {
           </div>
         </section>
 
-        <section className="band" id="registro">
+        <section id="precio" className="price-sec">
           <div className="wrap grid">
             <div>
               <p className="eyebrow">{t.price_eyebrow}</p>
               <div className="price">{t.price_big}</div>
               <h2>{t.price_title}</h2>
-              <p>{t.price_d}</p>
+              <p className="price-d">{t.price_d}</p>
             </div>
             <div className="receipt">
               <p className="receipt-t">{t.ex_title}</p>
@@ -188,11 +188,23 @@ export default async function Landing() {
                 <div className="total"><dt>{t.ex_total}</dt><dd>USD 230</dd></div>
               </dl>
               <p className="receipt-n">{t.ex_note}</p>
-              <div className="receipt-cta">
-                <Link className="btn btn-main" href={start}>{user ? t.nav_app : t.price_cta}</Link>
-                <Link className="receipt-link" href={user ? "/app/viajes/nuevo" : start}>{t.cine.cta_travel_q}</Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="band closing" id="registro">
+          <div className="wrap closing-grid">
+            <div>
+              <p className="eyebrow">{t.close_eyebrow}</p>
+              <h2 className="closing-t">{t.cine.hero_title}</h2>
+              <p>{t.close_lead}</p>
+              <div className="closing-cta">
+                <Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.cine.cta_send}</Link>
+                <Link className="closing-link" href={user ? "/app/viajes/nuevo" : start}>{t.cine.cta_travel_q}</Link>
               </div>
             </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="closing-img" src="/cine/m95.webp" alt="" width={1280} height={720} loading="lazy" />
           </div>
         </section>
       </main>
