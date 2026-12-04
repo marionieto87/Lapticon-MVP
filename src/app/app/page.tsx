@@ -37,7 +37,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           <h1>{t.explore_title}</h1>
           <p>{t.explore_sub}</p>
         </div>
-        <span className="hint">{shown.length} {t.results}</span>
+        <span className="hint">{shown.length} {shown.length === 1 ? t.result_1 : t.results}</span>
       </div>
 
       <form className="card filters" method="get">

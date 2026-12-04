@@ -27,6 +27,7 @@ export function SiteHeader({ t, lang, signedIn, landing = false }: { t: Dict; la
         ) : (
           <>
             <Link className="btn btn-ghost btn-sm hide-sm" href="/login">{t.nav_login}</Link>
+            <Link className="login-sm" href="/login">{t.nav_login_short}</Link>
             <Link className="btn btn-main btn-sm" href="/registro">{t.nav_signup}</Link>
           </>
         )}

@@ -7,6 +7,7 @@ const es = {
   nav_what: "Qué se puede llevar",
   nav_trust: "Confianza",
   nav_login: "Iniciar sesión",
+  nav_login_short: "Entrar",
   nav_signup: "Crear cuenta",
   nav_app: "Ir a mi cuenta",
   sample: "Ejemplo",
@@ -18,7 +19,7 @@ const es = {
   hero_eyebrow: "Compras entre viajeros · Miami → Bogotá",
   hero_title_a: "Lo que quieres comprar en Miami, en la maleta de alguien que ya viene.",
   hero_lead: "Publica lo que quieres de Miami: unos AirPods, un power bank, un AirTag, un cargador. Un viajero que viene a Bogotá te lo trae y tú le pagas un porcentaje del valor por el favor.",
-  cta_send: "Publicar un producto",
+  cta_send: "Publica un producto",
   cta_travel: "Viajo de Miami a Bogotá",
   route_pilot: "ruta principal",
   route_also: "También: Bogotá → Montreal",
@@ -84,7 +85,7 @@ const es = {
   price_big: "15 %",
   price_title: "El favor al viajero es el 15 % del valor del producto",
   price_d: "Lapticon es gratis mientras arrancamos y no cobra comisión. Pagas el producto y el 15 % directamente al viajero.",
-  price_cta: "Crear mi cuenta gratis",
+  price_cta: "Crea tu cuenta gratis",
   f_g1: "El producto",
   f_g2: "Tamaño y peso",
   f_g3: "Entrega y pago",
@@ -128,13 +129,13 @@ const es = {
     ] },
     { title: "Confianza y seguridad", items: [
       { q: "¿Cómo funcionan las calificaciones?", a: "Después de cada entrega, quien encarga y el viajero se califican de 1 a 5 estrellas y pueden dejar un comentario. El nivel de quien encarga sube con cada encargo entregado en Lapticon, y los viajeros pueden filtrar por él." },
-      { q: "¿Quién es responsable si aduana retiene un artículo?", a: "Quien publica el encargo responde por que el producto sea legal y esté bien descrito, y acepta ese compromiso al publicar. Si la aduana retiene un artículo o cobra impuestos, se resuelve entre las dos personas; Lapticon no interviene ante la aduana. Acuerden antes de viajar quién cubriría esos costos." },
+      { q: "¿Quién es responsable si la aduana retiene un artículo?", a: "Quien publica el encargo responde por que el producto sea legal y esté bien descrito, y acepta ese compromiso al publicar. Si la aduana retiene un artículo o cobra impuestos, se resuelve entre las dos personas; Lapticon no interviene ante la aduana. Acuerden antes de viajar quién cubriría esos costos." },
       { q: "¿Cómo se coordina la entrega?", a: "Cuando un viajero acepta el encargo, ambos ven el WhatsApp del otro y acuerdan dónde y cuándo se encuentran. En Lapticon marcan cuando el viajero ya tiene el producto, cuando va en camino y cuando quien encargó lo recibe; después se califican." },
     ] },
   ],
   m_eyebrow: "Segunda ruta",
   m_title: "Bogotá → Montreal: lo que extrañas de Colombia",
-  m_cta_send: "Publicar un encargo a Montreal",
+  m_cta_send: "Publica un encargo a Montreal",
   m_cta_travel: "Tengo un viaje a Montreal",
   nav_montreal: "Bogotá → Montreal",
   m_how_send_t: "Si encargas",
@@ -215,6 +216,7 @@ const es = {
   filter_clear: "Limpiar",
   explore_empty: "No hay encargos con esos filtros. Prueba con otros o vuelve más tarde.",
   results: "resultados",
+  result_1: "resultado",
 
   // categories
   cat_sweets: "Dulces y snacks",
@@ -234,6 +236,8 @@ const es = {
   lvl_min_gold: "Oro (10+ encargos)",
   requests_done: "encargos completados",
   trips_done: "entregas como viajero",
+  requests_done_1: "encargo completado",
+  trips_done_1: "entrega como viajero",
   no_ratings: "Sin calificaciones",
 
   // request fields
@@ -365,6 +369,7 @@ const en: Dict = {
   nav_what: "What you can bring",
   nav_trust: "Trust",
   nav_login: "Log in",
+  nav_login_short: "Log in",
   nav_signup: "Sign up",
   nav_app: "Go to my account",
   sample: "Example",
@@ -568,6 +573,7 @@ const en: Dict = {
   filter_clear: "Clear",
   explore_empty: "No requests match those filters. Try others or check back later.",
   results: "results",
+  result_1: "result",
 
   cat_sweets: "Sweets and snacks",
   cat_coffee: "Coffee and baked goods",
@@ -585,6 +591,8 @@ const en: Dict = {
   lvl_min_gold: "Gold (10+ requests)",
   requests_done: "requests completed",
   trips_done: "deliveries as traveler",
+  requests_done_1: "request completed",
+  trips_done_1: "delivery as traveler",
   no_ratings: "No ratings yet",
 
   r_title: "What you need",
