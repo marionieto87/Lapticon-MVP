@@ -17,17 +17,25 @@ export default async function MyTrips() {
         <Link className="btn btn-main" href="/app/viajes/nuevo">{t.app_new_trip}</Link>
       </div>
       {trips.length === 0 ? (
-        <p className="empty">{t.my_trips_empty}</p>
+        <div className="empty"><p>{t.my_trips_empty}</p><Link className="btn btn-main btn-sm" href="/app/viajes/nuevo">{t.app_new_trip}</Link></div>
       ) : (
-        <div className="list">
+        <div className="passes">
           {trips.map((tr) => (
-            <div className="list-item" key={tr.id}>
-              <div className="stack" style={{ gap: 2 }}>
-                <b className="meta" style={{ color: "var(--ink)", fontSize: "1rem" }}>{tr.origin} → {tr.destination} · {formatDate(tr.flight_date, lang)}</b>
+            <article className="pass" key={tr.id}>
+              <div className="pass-route">
+                <div><b>{tr.origin}</b></div>
+                <span className="pass-plane" aria-hidden="true">✈</span>
+                <div><b>{tr.destination}</b></div>
+              </div>
+              <div className="pass-meta">
+                <span>{formatDate(tr.flight_date, lang)}</span>
                 {tr.notes && <span className="hint">{tr.notes}</span>}
               </div>
-              <span className="offer">{Number(tr.space_kg).toLocaleString(lang)} {t.kg_free}</span>
-            </div>
+              <div className="pass-stub">
+                <b>{Number(tr.space_kg).toLocaleString(lang)}</b>
+                <span>{t.kg_free}</span>
+              </div>
+            </article>
           ))}
         </div>
       )}

@@ -7,9 +7,12 @@ import { categories } from "@/lib/i18n";
 export function RequestForm({ t, action, minDate }: { t: Dict; action: (fd: FormData) => Promise<void>; minDate: string }) {
   const [category, setCategory] = useState("sweets");
   const [sending, setSending] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
 
   return (
-    <form action={action} onSubmit={() => setSending(true)} className="card stack">
+    <form action={action} onSubmit={() => setSending(true)} className="card stack form-steps">
+      <fieldset className="fgroup">
+      <legend><span>1</span>{t.f_g1}</legend>
       <label className="field" htmlFor="title">{t.r_title}
         <input id="title" name="title" placeholder={t.r_title_ph} maxLength={120} required />
       </label>
@@ -20,16 +23,23 @@ export function RequestForm({ t, action, minDate }: { t: Dict; action: (fd: Form
           </select>
         </label>
         <label className="field" htmlFor="photo">{t.r_photo}
-          <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+          <span className="file-drop">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {preview && <img src={preview} alt="" />}
+            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => { const f = e.target.files?.[0]; setPreview(f ? URL.createObjectURL(f) : null); }} />
+          </span>
           <small>{t.r_photo_hint}</small>
         </label>
       </div>
       <label className="field" htmlFor="description">{t.r_desc}
         <textarea id="description" name="description" placeholder={t.r_desc_ph} maxLength={1000} />
       </label>
+      </fieldset>
 
-      <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="field" style={{ marginBottom: 6 }}>{t.r_size}</legend>
+      <fieldset className="fgroup">
+        <legend><span>2</span>{t.f_g2}</legend>
+        <p className="field" style={{ margin: 0 }}>{t.r_size}</p>
         <div className="grid-3">
           <label className="field" htmlFor="length_cm"><small>{t.r_length}</small>
             <input id="length_cm" name="length_cm" type="number" min="1" step="0.5" required />
@@ -41,9 +51,8 @@ export function RequestForm({ t, action, minDate }: { t: Dict; action: (fd: Form
             <input id="height_cm" name="height_cm" type="number" min="1" step="0.5" required />
           </label>
         </div>
-      </fieldset>
 
-      <div className="grid-3">
+      <div className="grid-3 row-sm">
         <label className="field" htmlFor="weight_kg">{t.r_weight}
           <input id="weight_kg" name="weight_kg" type="number" min="0.1" max="23" step="0.1" required />
         </label>
@@ -57,7 +66,10 @@ export function RequestForm({ t, action, minDate }: { t: Dict; action: (fd: Form
           </select>
         </label>
       </div>
+      </fieldset>
 
+      <fieldset className="fgroup">
+      <legend><span>3</span>{t.f_g3}</legend>
       <label className="field" htmlFor="pickup_mode">{t.r_pickup}
         <select id="pickup_mode" name="pickup_mode" defaultValue="either">
           <option value="requester_delivers">{t.pickup_requester_delivers}</option>
@@ -92,6 +104,7 @@ export function RequestForm({ t, action, minDate }: { t: Dict; action: (fd: Form
         <input id="terms" name="terms" type="checkbox" required />
         <span>{t.terms_label}</span>
       </label>
+      </fieldset>
 
       <button className="btn btn-main" type="submit" disabled={sending}>{t.publish}</button>
     </form>

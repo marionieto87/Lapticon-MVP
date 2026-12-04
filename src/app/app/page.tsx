@@ -68,7 +68,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
       </form>
 
       {shown.length === 0 ? (
-        <p className="empty">{t.explore_empty}</p>
+        <div className="empty"><p>{t.explore_empty}</p><Link className="btn btn-ghost btn-sm" href="/app">{t.filter_clear}</Link></div>
       ) : (
         <div className="cards">
           {shown.map((r) => (
