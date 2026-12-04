@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDate, type Dict, type Lang } from "@/lib/i18n";
 import type { Request, Stats } from "@/lib/data";
 import { LevelBadge, StatusBadge } from "./Badges";
+import { CategoryArt } from "./CategoryArt";
 
 export function RequestCard({ r, stats, photo, t, lang, showStatus = false }: {
   r: Request; stats?: Stats; photo: string | null; t: Dict; lang: Lang; showStatus?: boolean;
@@ -10,7 +11,7 @@ export function RequestCard({ r, stats, photo, t, lang, showStatus = false }: {
     <Link className="req" href={`/app/encargos/${r.id}`}>
       <div className="ph">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {photo ? <img src={photo} alt="" /> : <span>{t[`cat_${r.category}`]}</span>}
+        {photo ? <img src={photo} alt="" /> : <CategoryArt category={r.category} label={t.no_photo} />}
       </div>
       <div className="body">
         <div className="row" style={{ gap: 6 }}>

@@ -502,7 +502,7 @@ section.has-story { padding-top: 0; }
 .fs.still .fs-cap { position: static; transform: none !important; opacity: 1 !important; visibility: visible !important; }
 @media (max-width: 760px) {
   .fs { height: 430vh; }
-  .fs-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 50svh; gap: 4px; align-items: stretch; align-content: center; }
+  .fs-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 50svh; gap: 24px; align-items: stretch; align-content: center; }
   .fs-fly { order: -1; padding-top: 30px; }
   .flight-story { height: 150px; }
   .flight-story .flight-plane { width: 112px; }
@@ -521,3 +521,7 @@ section.has-story { padding-top: 0; }
 .file-pick { cursor: pointer; font: 600 0.92rem var(--body); color: var(--tag); border: 1.5px solid var(--tag); border-radius: 999px; padding: 8px 16px; }
 .file-pick:hover { background: color-mix(in srgb, var(--tag) 10%, transparent); }
 .file-input:focus-visible + .file-pick { outline: 2px solid var(--tag); outline-offset: 2px; }
+.cat-art { display: grid; justify-items: center; gap: 6px; color: var(--tag); }
+.cat-art svg { width: 64px; height: 60px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cat-art span { font: 600 0.8rem var(--body); color: var(--muted); }
+.detail .photo .cat-art svg { width: 96px; height: 90px; }

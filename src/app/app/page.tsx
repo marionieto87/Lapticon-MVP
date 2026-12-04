@@ -28,6 +28,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   const requests = (data ?? []) as Request[];
   const stats = await statsFor(supabase, requests.map((r) => r.requester_id));
   const minLevel = levelMin[(sp.nivel as Level) ?? "new"] ?? 0;
+  const filtered = Boolean(sp.peso || sp.cat || sp.desde || sp.nivel);
   const shown = requests.filter((r) => (stats.get(r.requester_id)?.requests_delivered ?? 0) >= minLevel);
 
   return (
@@ -68,7 +69,11 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
       </form>
 
       {shown.length === 0 ? (
-        <div className="empty"><p>{t.explore_empty}</p><Link className="btn btn-ghost btn-sm" href="/app">{t.filter_clear}</Link></div>
+        filtered ? (
+          <div className="empty"><p>{t.explore_empty}</p><Link className="btn btn-ghost btn-sm" href="/app">{t.filter_clear}</Link></div>
+        ) : (
+          <div className="empty"><p>{t.explore_none}</p><Link className="btn btn-ghost btn-sm" href="/app/viajes/nuevo">{t.app_new_trip}</Link></div>
+        )
       ) : (
         <div className="cards">
           {shown.map((r) => (
