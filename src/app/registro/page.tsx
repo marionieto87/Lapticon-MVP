@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { AuthAside } from "@/components/AuthAside";
 import { SiteHeader } from "@/components/SiteHeader";
+import { PasswordField } from "@/components/PasswordField";
+import { CityPhone } from "@/components/CityPhone";
 import { getDict } from "@/lib/lang";
 import { signUp } from "../login/actions";
 
@@ -9,7 +11,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   return (
     <>
-      <SiteHeader t={t} lang={lang} signedIn={false} />
+      <SiteHeader t={t} lang={lang} signedIn={false} current="signup" />
       <main className="container auth">
         <div className="auth-split">
           <AuthAside t={t} />
@@ -25,22 +27,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           <label className="field" htmlFor="email">{t.f_email}
             <input id="email" name="email" type="email" autoComplete="email" required />
           </label>
-          <label className="field" htmlFor="password">{t.f_password}
-            <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
-            <small>{t.f_password_hint}</small>
-          </label>
-          <div className="grid-2">
-            <label className="field" htmlFor="phone">{t.f_phone}
-              <input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+57 300 000 0000" required />
-              <small>{t.f_phone_hint}</small>
-            </label>
-            <label className="field" htmlFor="city">{t.f_city}
-              <select id="city" name="city" defaultValue="Montreal">
-                <option value="Montreal">Montreal</option>
-                <option value="Bogotá">Bogotá</option>
-              </select>
-            </label>
-          </div>
+          <PasswordField id="password" name="password" autoComplete="new-password" minLength={8} label={t.f_password} hint={t.f_password_hint} show={t.pw_show} hide={t.pw_hide} />
+          <CityPhone l={{ phone: t.f_phone, phoneHint: t.f_phone_hint, city: t.f_city }} />
           <label className="field" htmlFor="role">{t.f_role}
             <select id="role" name="role" defaultValue="both">
               <option value="send">{t.role_send}</option>
