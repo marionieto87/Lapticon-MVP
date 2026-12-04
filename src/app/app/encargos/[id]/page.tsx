@@ -11,14 +11,14 @@ import { PendingCard } from "@/components/app/PendingCard";
 import { pendingFor } from "@/lib/pending";
 import { advance, changeDate, rate } from "../actions";
 
-function Person({ label, stats, t }: { label: string; stats?: Stats; t: Dict }) {
+function Person({ label, stats, t, as = "requester" }: { label: string; stats?: Stats; t: Dict; as?: "requester" | "traveler" }) {
   if (!stats) return null;
   return (
     <div className="stack" style={{ gap: 6 }}>
       <span className="eyebrow">{label}</span>
       <div className="person">
         <b>{stats.full_name.split(" ")[0]}</b>
-        <LevelBadge stats={stats} t={t} />
+        <LevelBadge stats={stats} t={t} as={as} />
         <Stars stats={stats} t={t} />
       </div>
       <span className="hint">
@@ -208,7 +208,7 @@ export default async function RequestDetail({ params, searchParams }: {
           <div className="card stack">
             {/* D5: only the other person */}
             {!isRequester && <Person label={t.d_requested_by} stats={stats.get(r.requester_id)} t={t} />}
-            {r.traveler_id && !isTraveler && <Person label={t.d_carried_by} stats={stats.get(r.traveler_id)} t={t} />}
+            {r.traveler_id && !isTraveler && <Person label={t.d_carried_by} stats={stats.get(r.traveler_id)} t={t} as="traveler" />}
             {isRequester && !r.traveler_id && <p className="hint">{t.own_request}</p>}
             {contact && (
               <div className="stack" style={{ gap: 6 }}>

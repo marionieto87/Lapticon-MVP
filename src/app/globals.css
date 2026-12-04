@@ -502,7 +502,7 @@ section.has-story { padding-top: 0; }
 .fs.still .fs-cap { position: static; transform: none !important; opacity: 1 !important; visibility: visible !important; }
 @media (max-width: 760px) {
   .fs { height: 430vh; }
-  .fs-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 50svh; gap: 4px; align-items: stretch; align-content: center; }
+  .fs-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 50svh; gap: 24px; align-items: stretch; align-content: center; }
   .fs-fly { order: -1; padding-top: 30px; }
   .flight-story { height: 150px; }
   .flight-story .flight-plane { width: 112px; }

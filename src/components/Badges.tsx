@@ -3,8 +3,9 @@ import type { Stats, Status } from "@/lib/data";
 
 const levelKey = { new: "lvl_new", bronze: "lvl_bronze", silver: "lvl_silver", gold: "lvl_gold" } as const;
 
-export function LevelBadge({ stats, t }: { stats?: Stats; t: Dict }) {
-  const level = levelFor(stats?.requests_delivered ?? 0);
+// A requester's level counts their delivered requests; a traveler's counts the requests they carried.
+export function LevelBadge({ stats, t, as = "requester" }: { stats?: Stats; t: Dict; as?: "requester" | "traveler" }) {
+  const level = levelFor((as === "traveler" ? stats?.trips_delivered : stats?.requests_delivered) ?? 0);
   return <span className={`badge lvl-${level}`}>{t[levelKey[level]]}</span>;
 }
 

@@ -218,6 +218,9 @@ const es = {
   filter_btn: "Filtrar",
   filter_clear: "Limpiar",
   explore_empty: "No hay encargos con esos filtros. Prueba con otros o vuelve más tarde.",
+  explore_none: "Por ahora no hay encargos abiertos de otras personas. Vuelve pronto o publica tu viaje para que te encuentren.",
+  no_photo: "Sin foto",
+  wait_delivery: "Va en camino. Cuando lo entregues, quien lo encargó confirma la entrega y podrán calificarse.",
   results: "resultados",
   result_1: "resultado",
 
@@ -790,6 +793,9 @@ const en: Dict = {
   filter_btn: "Filter",
   filter_clear: "Clear",
   explore_empty: "No requests match those filters. Try others or check back later.",
+  explore_none: "There are no open requests from other people right now. Check back soon, or post your trip so they can find you.",
+  no_photo: "No photo",
+  wait_delivery: "It is on its way. Once you hand it over, the requester confirms delivery and you can rate each other.",
   results: "results",
   result_1: "result",
 
