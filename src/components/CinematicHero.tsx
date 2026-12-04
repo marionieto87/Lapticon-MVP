@@ -169,7 +169,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
     };
 
-    const target = () => { const r = stage.getBoundingClientRect(); return cl((hh - r.top) / (r.height - H)); };
+    // the timeline ends just after the last caption settles, so leaving the cover
+    // is one short scroll instead of a long stretch that looks like the page's end
+    const END = 0.935;
+    const target = () => { const r = stage.getBoundingClientRect(); return cl((hh - r.top) / (r.height - H)) * END; };
     // the wheel and the finger move the page in jumps, so the picture eases toward
     // the scroll position (like GSAP's "scrub") instead of snapping to it
     let cur = -1;
@@ -228,7 +231,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       const chapIdx = p < 0.17 ? 0 : p < 0.38 ? 1 : p < 0.55 ? 2 : p < 0.72 ? 3 : p < 0.88 ? 4 : 5;
       dots.forEach((d, i) => { d.classList.toggle("on", i === chapIdx); d.setAttribute("aria-current", i === chapIdx ? "step" : "false"); });
       hint.style.opacity = String(1 - sg(p, 0, 0.03));
-      bar.style.transform = `scaleX(${p})`;
+      bar.style.transform = `scaleX(${p / END})`;
       // the floating call to action shows while the product clips play
       dock.classList.toggle("on", p > 0.13 && p < 0.88);
     }

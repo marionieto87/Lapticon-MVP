@@ -19,6 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <p className="hint">{t.login_sub}</p>
           </div>
           {sp.check && <p className="success">{t.check_email}</p>}
+          {sp.confirmed && <p className="success">{t.email_confirmed}</p>}
           {sp.error && <p className="error">{t.err_login}</p>}
           <input type="hidden" name="next" value={sp.next ?? ""} />
           <label className="field" htmlFor="email">{t.f_email}

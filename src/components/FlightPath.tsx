@@ -115,7 +115,7 @@ export function FlightPath({ from, to, mode = "land", story = false, kit = "hat"
       </svg>
       <span className="flight-code flight-from">{from}</span>
       <span className="flight-code flight-to">{to}</span>
-      <canvas className="flight-plane" ref={plane} width={258} height={156} />
+      <canvas className="flight-plane" ref={plane} width={516} height={312} />
     </div>
   );
 }
