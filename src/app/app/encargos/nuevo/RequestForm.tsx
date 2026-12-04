@@ -30,8 +30,9 @@ export function RequestForm({ t, action, minDate }: { t: Dict; action: (fd: Form
           <span className="file-drop">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {preview && <img src={preview} alt="" />}
-            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" ref={file}
+            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" ref={file} className="file-input"
               onChange={(e) => { const f = e.target.files?.[0]; setPreview(f ? URL.createObjectURL(f) : null); }} />
+            <label htmlFor="photo" className="file-pick">{preview ? t.r_photo_change : t.r_photo_pick}</label>
             {preview && <button type="button" className="file-clear" onClick={clearPhoto}>{t.r_photo_remove}</button>}
           </span>
           <small>{t.r_photo_hint}</small>

@@ -6,7 +6,10 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   if (code) {
     const supabase = await createClient();
-    await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    // Opened in another browser than the one used to sign up: the email is confirmed,
+    // but there is no session, so ask them to sign in.
+    if (error) return NextResponse.redirect(new URL("/login?confirmed=1", request.url));
   }
   return NextResponse.redirect(new URL("/app", request.url));
 }

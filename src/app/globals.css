@@ -516,3 +516,8 @@ section.has-story { padding-top: 0; }
 .file-clear:hover { background: color-mix(in srgb, var(--tag) 12%, transparent); }
 .file-clear:focus-visible { outline: 2px solid var(--tag); outline-offset: 2px; }
 .field .opt { font-weight: 400; color: var(--muted); }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.file-drop { position: relative; }
+.file-pick { cursor: pointer; font: 600 0.92rem var(--body); color: var(--tag); border: 1.5px solid var(--tag); border-radius: 999px; padding: 8px 16px; }
+.file-pick:hover { background: color-mix(in srgb, var(--tag) 10%, transparent); }
+.file-input:focus-visible + .file-pick { outline: 2px solid var(--tag); outline-offset: 2px; }
