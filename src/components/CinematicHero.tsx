@@ -35,8 +35,10 @@ export type CineCopy = {
   chapters: string[];
 };
 
-// phones get a lighter set (all 96 frames, at 640px) so memory and data stay low
-const N_FULL = 96, N_SMALL = 96;
+// computers get 192 frames per clip (the 24 fps clips with motion-interpolated
+// in-betweens); phones keep 96 frames at 640px so memory stays low. Both blend
+// between neighbouring frames, so the motion stays continuous at any scroll speed.
+const N_FULL = 192, N_SMALL = 96;
 const SEQ = ["m", "d", "a", "c", "r"] as const;
 type Seq = (typeof SEQ)[number];
 // where each item sits inside the open suitcase (last frame), for the zoom-in
@@ -65,10 +67,11 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const small = window.matchMedia("(max-width: 759px)").matches ||
       !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const N = small ? N_SMALL : N_FULL;
-    const dir = small ? "/cine/sm/" : "/cine/";
+    const dir = small ? "/cine/sm/" : "/cine/hd/";
+    const digits = small ? 2 : 3;
     const imgs: Record<string, HTMLImageElement[]> = {};
     const ready: Record<string, boolean[]> = {};
-    const pad = (n: number) => String(n).padStart(2, "0");
+    const pad = (n: number) => String(n).padStart(digits, "0");
     let alive = true;
     for (const s of SEQ) {
       imgs[s] = [];
@@ -83,7 +86,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const push = (s: Seq, k: number) => { const id = s + k; if (!seen.has(id)) { seen.add(id); order.push([s, k]); } };
     push("m", 0); push("m", N - 1);
     for (const s of SEQ) { push(s, 0); push(s, N - 1); }
-    for (const step of [8, 4, 2, 1]) for (const s of SEQ) for (let k = 0; k < N; k += step) push(s, k);
+    for (const step of [16, 8, 4, 2, 1]) for (const s of SEQ) for (let k = 0; k < N; k += step) push(s, k);
     let next = 0, active = 0;
     const pump = () => {
       while (alive && active < 6 && next < order.length) {
@@ -115,11 +118,20 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       const w = Math.min(W * 0.72, H * 1.9), h = (w * 9) / 16;
       return { x: W * 0.34 + (W * 0.66 - w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
     };
-    // nearest frame that has arrived, so the stage is never left empty
-    const frame = (s: Seq, x: number): HTMLImageElement | null => {
-      const a = imgs[s], r = ready[s];
-      const k = Math.round(cl(x) * (N - 1));
-      for (let d = 0; d < N; d++) { if (k - d >= 0 && r[k - d]) return a[k - d]; if (k + d < N && r[k + d]) return a[k + d]; }
+    // the two frames around the scroll position plus how far between them we are;
+    // falls back to the nearest frame that has arrived, so the stage is never empty
+    type Fr = { a: HTMLImageElement; b: HTMLImageElement | null; f: number; s: Seq };
+    const near = (s: Seq, k: number) => {
+      const r = ready[s];
+      for (let d = 0; d < N; d++) { if (k - d >= 0 && r[k - d]) return k - d; if (k + d < N && r[k + d]) return k + d; }
+      return -1;
+    };
+    const frame = (s: Seq, x: number): Fr | null => {
+      const pos = cl(x) * (N - 1), k0 = Math.floor(pos), f = pos - k0;
+      const r = ready[s], a = imgs[s];
+      if (r[k0]) return { a: a[k0], b: f > 0.02 && k0 + 1 < N && r[k0 + 1] ? a[k0 + 1] : null, f, s };
+      const k = near(s, Math.round(pos));
+      if (k >= 0) return { a: a[k], b: null, f: 0, s };
       return s === "m" ? null : frame("m", 1);
     };
 
@@ -130,15 +142,16 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const mask = document.createElement("canvas"); mask.width = FW; mask.height = FH;
     const mx = mask.getContext("2d")!; mx.filter = `blur(${46 * fs}px)`; mx.fillStyle = "#000"; mx.fillRect(110 * fs, 80 * fs, FW - 220 * fs, FH - 160 * fs);
 
-    const layer = (im: HTMLImageElement | null, alpha: number, z = 1, f: [number, number] = [0.5, 0.5], pull = 0) => {
-      if (!im || alpha <= 0) return;
+    const layer = (fr: Fr | null, alpha: number, z = 1, f: [number, number] = [0.5, 0.5], pull = 0) => {
+      if (!fr || alpha <= 0) return;
       const R = rect();
-      const sweet = im.dataset.s === "c";
+      const sweet = fr.s === "c";
       if (sweet) z *= 0.74;
       const fx = R.x + f[0] * R.w, fy = R.y + f[1] * R.h;
       const ox = lerp(fx, R.x + R.w / 2, pull), oy = lerp(fy, R.y + R.h / 2, pull);
       const w = R.w * z, h = R.h * z, x = ox - (fx - R.x) * z, y = oy - (fy - R.y) * z;
-      tx.globalCompositeOperation = "copy"; tx.drawImage(im, 0, 0, FW, FH);
+      tx.globalCompositeOperation = "copy"; tx.drawImage(fr.a, 0, 0, FW, FH);
+      if (fr.b) { tx.globalCompositeOperation = "source-over"; tx.globalAlpha = fr.f; tx.drawImage(fr.b, 0, 0, FW, FH); tx.globalAlpha = 1; }
       tx.globalCompositeOperation = "destination-in"; tx.drawImage(mask, 0, 0);
       cx.globalAlpha = alpha;
       if (sweet) cx.globalCompositeOperation = "darken";
@@ -147,8 +160,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     };
 
     const target = () => { const r = stage.getBoundingClientRect(); return cl((hh - r.top) / (r.height - H)); };
-    // on phones the finger moves the page in jumps, so the picture eases toward the
-    // scroll position (like GSAP's "scrub") instead of snapping to it
+    // the wheel and the finger move the page in jumps, so the picture eases toward
+    // the scroll position (like GSAP's "scrub") instead of snapping to it
     let cur = -1;
     const progress = () => (cur < 0 ? target() : cur);
 
@@ -216,8 +229,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const tick = () => {
       raf = 0;
       const t = target();
-      if (cur < 0 || !small) cur = t;
-      else cur += (t - cur) * 0.14;
+      if (cur < 0) cur = t;
+      else cur += (t - cur) * (small ? 0.14 : 0.2);
       if (Math.abs(t - cur) < 0.0004) cur = t;
       draw();
       if (cur !== t) raf = requestAnimationFrame(tick);
