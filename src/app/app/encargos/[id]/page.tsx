@@ -18,7 +18,7 @@ function Person({ label, stats, t }: { label: string; stats?: Stats; t: Dict }) 
         <Stars stats={stats} t={t} />
       </div>
       <span className="hint">
-        {stats.requests_delivered} {t.requests_done} · {stats.trips_delivered} {t.trips_done}
+        {stats.requests_delivered} {stats.requests_delivered === 1 ? t.requests_done_1 : t.requests_done} · {stats.trips_delivered} {stats.trips_delivered === 1 ? t.trips_done_1 : t.trips_done}
       </span>
     </div>
   );

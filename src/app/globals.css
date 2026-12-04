@@ -430,3 +430,5 @@ ol.steps span { display: block; margin-top: 3px; font-size: 0.93rem; line-height
   .price { font-size: 3.6rem; margin: 6px 0 12px; }
   footer { padding-top: 40px; }
 }
+.login-sm { display: none; font-weight: 700; font-size: 0.92rem; color: var(--ink); text-decoration: none; padding: 6px 2px; }
+@media (max-width: 480px) { .login-sm { display: inline-block; } }
