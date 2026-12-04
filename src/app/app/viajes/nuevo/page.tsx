@@ -1,4 +1,5 @@
 import { getDict } from "@/lib/lang";
+import { FlightPath } from "@/components/FlightPath";
 import { today } from "@/lib/data";
 import { createTrip } from "../actions";
 
@@ -13,6 +14,7 @@ export default async function NewTrip({ searchParams }: { searchParams: Promise<
           <p className="meta" style={{ marginTop: 8 }}>BOG El Dorado → YUL Montréal-Trudeau</p>
         </div>
       </div>
+      <FlightPath from="BOG" to="YUL" mode="takeoff" />
       {error && <p className="error">{t.err_trip}</p>}
       <form action={createTrip} className="card stack">
         <div className="grid-2">

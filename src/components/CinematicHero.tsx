@@ -64,6 +64,9 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const bar = stage.querySelector<HTMLElement>(".cine-bar i")!;
     const dock = stage.querySelector<HTMLElement>(".cine-dock")!;
 
+    // reduced motion: one still screen (open suitcase + first caption), no scrubbing
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) stage.classList.add("still");
     const small = window.matchMedia("(max-width: 759px)").matches ||
       !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const N = small ? N_SMALL : N_FULL;
@@ -87,6 +90,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     push("m", 0); push("m", N - 1);
     for (const s of SEQ) { push(s, 0); push(s, N - 1); }
     for (const step of [16, 8, 4, 2, 1]) for (const s of SEQ) for (let k = 0; k < N; k += step) push(s, k);
+    if (still) order.splice(0, order.length, ["m", N - 1]);
     let next = 0, active = 0;
     const pump = () => {
       while (alive && active < 6 && next < order.length) {
@@ -111,12 +115,17 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     let W = 0, H = 0, dpr = 1, mob = false, hh = 0;
     // phone layout: caption and picture are stacked as one centred group
     let mTop = 18, mImgY = 0, lastCh = 0;
+    // desktop: the picture keeps clear of the chapter rail on the right
+    let railX = 0;
+    const rail = stage.querySelector<HTMLElement>(".cine-rail");
 
     // where a 16:9 frame sits at zoom 1
     const rect = () => {
       if (mob) { const w = W * 1.55, h = (w * 9) / 16; return { x: (W - w) / 2 - W * 0.02, y: mImgY, w, h }; }
-      const w = Math.min(W * 0.72, H * 1.9), h = (w * 9) / 16;
-      return { x: W * 0.34 + (W * 0.66 - w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
+      const L = W * 0.37, room = (railX || W) - L;
+      // the feathered frame shows about its middle 84 %, so it may be a bit wider than the room
+      const w = Math.min(W * 0.66, H * 1.8, room / 0.84), h = (w * 9) / 16;
+      return { x: L + (room - w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
     };
     // the two frames around the scroll position plus how far between them we are;
     // falls back to the nearest frame that has arrived, so the stage is never empty
@@ -136,9 +145,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     };
 
     // feathered mask so every frame melts into the page, whatever its zoom
-    const FW = small ? 640 : 1280, FH = small ? 360 : 720, fs = FW / 1280;
+    const FW = small ? 960 : 1280, FH = small ? 540 : 720, fs = FW / 1280;
     const tmp = document.createElement("canvas"); tmp.width = FW; tmp.height = FH;
     const tx = tmp.getContext("2d")!;
+    tx.imageSmoothingQuality = "high";
     const mask = document.createElement("canvas"); mask.width = FW; mask.height = FH;
     const mx = mask.getContext("2d")!; mx.filter = `blur(${46 * fs}px)`; mx.fillStyle = "#000"; mx.fillRect(110 * fs, 80 * fs, FW - 220 * fs, FH - 160 * fs);
 
@@ -166,7 +176,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const progress = () => (cur < 0 ? target() : cur);
 
     function draw() {
-      const p = progress();
+      const p = still ? 0 : progress();
       const ops = CAP.map(([a, b, c]) => Math.min(sg(p, a, b), 1 - sg(p, c, c + 0.02)));
       if (mob) {
         let sw = 0, sh = 0;
@@ -177,7 +187,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         mTop = Math.max(18, (H - 96 - (lastCh + h * 0.78)) / 2);
         mImgY = mTop + lastCh + 6 - h * 0.06;
       }
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingQuality = "high";
       cx.fillStyle = "#F2F1EF"; cx.fillRect(0, 0, W, H);
       const M = frame("m", 1);
       const Z = 2.5;
@@ -196,7 +206,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         if (p >= a && p < b) { const k = eio(sg(p, a, b)); layer(frame(s, 1), 1 - sg(k, 0, 0.4), lerp(1, 0.85, k)); layer(M, sg(k, 0.55, 1), lerp(1.25, 1, k)); return true; }
         return false;
       };
-      if (p < 0.17) layer(frame("m", sg(p, 0, 0.14)), 1);
+      if (still) layer(frame("m", 1), 1);
+      else if (p < 0.17) layer(frame("m", sg(p, 0, 0.14)), 1);
       else chap("d", 0.17, 0.22, 0.36) || xf("d", "a", 0.36, 0.4) || chap("a", 0.4, 0.4, 0.53) || xf("a", "c", 0.53, 0.57) ||
         chap("c", 0.57, 0.57, 0.7) || xf("c", "r", 0.7, 0.74) || chap("r", 0.74, 0.74, 0.86) || back("r", 0.86, 0.9) || layer(M, 1);
 
@@ -208,6 +219,12 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         const dy = (1 - o) * 14;
         e.style.transform = mob ? `translateY(${dy}px)` : `translateY(calc(-50% + ${dy}px))`;
       });
+      // a zoomed frame can still grow past the room: fade it out before the rail
+      if (!mob && railX) {
+        const g = cx.createLinearGradient(railX - 48, 0, railX, 0);
+        g.addColorStop(0, "rgba(242,241,239,0)"); g.addColorStop(1, "#F2F1EF");
+        cx.fillStyle = g; cx.fillRect(railX - 48, 0, W - railX + 48, H);
+      }
       const chapIdx = p < 0.17 ? 0 : p < 0.38 ? 1 : p < 0.55 ? 2 : p < 0.72 ? 3 : p < 0.88 ? 4 : 5;
       dots.forEach((d, i) => { d.classList.toggle("on", i === chapIdx); d.setAttribute("aria-current", i === chapIdx ? "step" : "false"); });
       hint.style.opacity = String(1 - sg(p, 0, 0.03));
@@ -223,13 +240,14 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = cv.clientWidth; H = cv.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; mob = W < 760;
+      railX = !mob && rail && rail.offsetParent ? rail.getBoundingClientRect().left - cv.getBoundingClientRect().left - 24 : 0;
       draw();
     };
     let raf = 0;
     const tick = () => {
       raf = 0;
       const t = target();
-      if (cur < 0) cur = t;
+      if (cur < 0 || still) cur = t;
       else cur += (t - cur) * (small ? 0.14 : 0.2);
       if (Math.abs(t - cur) < 0.0004) cur = t;
       draw();
