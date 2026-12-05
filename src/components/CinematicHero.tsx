@@ -37,18 +37,19 @@ export type CineCopy = {
   chapters: string[];
 };
 
-// computers get 192 frames per product clip and 96 per origami fold; phones get
-// 96 and 64 at 960px so memory stays low. Both blend neighbouring frames, so the
-// motion stays continuous at any scroll speed.
-const N_FULL = 192, N_SMALL = 96, NO_FULL = 96, NO_SMALL = 64, N_SP = 60;
+// every source frame is used: 192 per product clip, every frame of each origami
+// fold and of the spiral; phones get the same frames at 960px. Neighbouring frames
+// are blended, so the motion stays continuous at any scroll speed.
+const N_CLIP = 192, N_SP = 121;
 const SEQ = ["m", "d", "a", "c", "r"] as const;
 type Seq = (typeof SEQ)[number];
+const N_ORI: Record<Seq, number> = { m: 169, d: 145, a: 145, c: 169, r: 169 };
 // how far the paper plane itself moves sideways in each frame of the spiral clip
 // (fraction of the frame width), so the flight can be widened over the captions
 // where each spiral frame sits on an even-speed clock (from the plane's own sideways motion),
 // so the flight never rushes through one turn and then hangs still
-const SPT = [0.0, 0.0036, 0.0071, 0.0107, 0.0143, 0.0182, 0.0221, 0.028, 0.0349, 0.0428, 0.0523, 0.0587, 0.0661, 0.0808, 0.1036, 0.1509, 0.1868, 0.219, 0.2471, 0.2702, 0.2871, 0.2935, 0.3019, 0.32, 0.3404, 0.3703, 0.4037, 0.4377, 0.4698, 0.5034, 0.5374, 0.5708, 0.603, 0.6333, 0.6593, 0.6817, 0.7, 0.7065, 0.7156, 0.7404, 0.7739, 0.8112, 0.8467, 0.8758, 0.9071, 0.928, 0.9375, 0.9458, 0.9571, 0.9628, 0.9673, 0.9711, 0.9749, 0.9784, 0.982, 0.9856, 0.9892, 0.9928, 0.9964, 1.0];
-const OX = [0.0, -0.0, -0.0, -0.0, -0.0, -0.0007, -0.0002, 0.0037, 0.0093, 0.0167, 0.0266, 0.0314, 0.025, 0.0062, -0.0261, -0.0997, -0.1542, -0.2024, -0.2437, -0.2766, -0.299, -0.3038, -0.3119, -0.2874, -0.259, -0.2148, -0.1646, -0.1133, -0.0652, -0.0147, 0.0365, 0.0867, 0.1349, 0.1799, 0.2176, 0.2493, 0.2742, 0.2693, 0.2787, 0.243, 0.1926, 0.1359, 0.0822, 0.0392, -0.0076, -0.0368, -0.0269, -0.019, -0.0059, -0.0023, -0.0008, -0.0004, -0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0001];
+const SPT = [0.0, 0.0022, 0.0044, 0.0065, 0.0087, 0.0109, 0.0131, 0.0152, 0.0174, 0.0196, 0.0221, 0.0244, 0.0268, 0.0299, 0.0333, 0.0368, 0.0407, 0.0447, 0.049, 0.054, 0.0588, 0.0628, 0.0657, 0.0686, 0.0736, 0.081, 0.0882, 0.0981, 0.1101, 0.1238, 0.1394, 0.1567, 0.1736, 0.1907, 0.2067, 0.2213, 0.2349, 0.2481, 0.2592, 0.2704, 0.2776, 0.2869, 0.2951, 0.3006, 0.3057, 0.3153, 0.3225, 0.333, 0.3423, 0.3528, 0.3652, 0.3812, 0.398, 0.4128, 0.4301, 0.4451, 0.4602, 0.4756, 0.4914, 0.5075, 0.5235, 0.5397, 0.5556, 0.5714, 0.587, 0.602, 0.6166, 0.6308, 0.6437, 0.6557, 0.6666, 0.6773, 0.6865, 0.6952, 0.7011, 0.7044, 0.7069, 0.7139, 0.7244, 0.7376, 0.753, 0.7694, 0.787, 0.8046, 0.8215, 0.8382, 0.852, 0.866, 0.8822, 0.8958, 0.9095, 0.9164, 0.9189, 0.9214, 0.9286, 0.9341, 0.9373, 0.9408, 0.9487, 0.9522, 0.955, 0.9578, 0.9602, 0.9625, 0.9648, 0.9671, 0.9694, 0.9715, 0.9737, 0.9759, 0.9781, 0.9802, 0.9825, 0.9847, 0.9868, 0.9891, 0.9912, 0.9934, 0.9956, 0.9978, 1.0];
+const OX = [0.0, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0001, -0.0007, -0.0006, -0.0002, 0.0015, 0.0037, 0.0062, 0.0093, 0.0127, 0.0167, 0.0218, 0.0266, 0.03, 0.0314, 0.0301, 0.025, 0.0154, 0.0062, -0.0081, -0.0261, -0.0472, -0.0719, -0.0997, -0.1268, -0.1542, -0.1796, -0.2024, -0.2235, -0.2437, -0.26, -0.2766, -0.2858, -0.299, -0.31, -0.3038, -0.2984, -0.3119, -0.3026, -0.2874, -0.2742, -0.259, -0.2402, -0.2148, -0.1879, -0.1646, -0.1368, -0.1133, -0.0895, -0.0652, -0.0403, -0.0147, 0.0107, 0.0365, 0.0618, 0.0867, 0.1115, 0.1349, 0.1578, 0.1799, 0.1996, 0.2176, 0.2337, 0.2493, 0.2622, 0.2742, 0.2673, 0.2693, 0.27, 0.2787, 0.2634, 0.243, 0.2188, 0.1926, 0.1642, 0.1359, 0.1089, 0.0822, 0.0609, 0.0392, 0.0134, -0.0076, -0.0288, -0.0374, -0.0368, -0.0362, -0.0269, -0.0207, -0.019, -0.0164, -0.0059, -0.0036, -0.0023, -0.0013, -0.0008, -0.0006, -0.0004, -0.0001, -0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001];
 // the visible objects sit between these fractions of the frame width; the picture
 // is placed so that band stays clear of the captions on the left and the rail on the right
 const CL = 0.195, CR = 0.883;
@@ -62,8 +63,8 @@ const SEGS: Seg[] = (() => {
   const add = (k: Seg["k"], i: number, len: number) => { out.push({ k, i, a: u, b: u + len }); u += len; };
   add("rest", 0, 0.06);
   SEQ.forEach((_, i) => {
-    add("ori", i, 1); add("clip", i, 1.3); add("rew", i, 0.45); add("orr", i, 0.7);
-    if (i < SEQ.length - 1) add("fly", i, 1.3);
+    add("ori", i, 1.2); add("clip", i, 1.3); add("rew", i, 0.6); add("orr", i, 1.0);
+    if (i < SEQ.length - 1) add("fly", i, 1.5);
   });
   add("exit", 4, 0.55); add("end", 5, 0.5);
   return out.map((s) => ({ ...s, a: s.a / u, b: s.b / u }));
@@ -100,13 +101,13 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
 
     // every picture sequence: product clips (m, d, …), origami folds (om, od, …) and the spiral (sp)
     type FrameSet = { n: number; url: (k: number) => string };
-    const p2 = (n: number) => String(n).padStart(2, "0"), p3 = (n: number) => String(n).padStart(3, "0");
+    const p3 = (n: number) => String(n).padStart(3, "0");
     const SETS: Record<string, FrameSet> = {};
     for (const s of SEQ) {
-      SETS[s] = small ? { n: N_SMALL, url: (k) => `/cine/sm/${s}${p2(k)}.webp` } : { n: N_FULL, url: (k) => `/cine/hd/${s}${p3(k)}.webp` };
-      SETS["o" + s] = small ? { n: NO_SMALL, url: (k) => `/cine/os/${s}${p2(k)}.webp` } : { n: NO_FULL, url: (k) => `/cine/o/${s}${p3(k)}.webp` };
+      SETS[s] = { n: N_CLIP, url: (k) => `/cine/${small ? "sm" : "hd"}/${s}${p3(k)}.webp` };
+      SETS["o" + s] = { n: N_ORI[s], url: (k) => `/cine/${small ? "os" : "o"}/${s}${p3(k)}.webp` };
     }
-    SETS.sp = { n: N_SP, url: (k) => `/cine/sp/${p2(k)}.webp` };
+    SETS.sp = { n: N_SP, url: (k) => `/cine/sp/${p3(k)}.webp` };
     const imgs: Record<string, HTMLImageElement[]> = {};
     const ready: Record<string, boolean[]> = {};
     let alive = true;
