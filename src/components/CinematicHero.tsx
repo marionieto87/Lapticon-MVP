@@ -111,7 +111,9 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       imgs[id] = []; ready[id] = new Array(st.n).fill(false);
       for (let k = 0; k < st.n; k++) { const im = new Image(); im.decoding = "async"; imgs[id][k] = im; }
     }
+    // the plane alone and its floor shadow alone, so the shadow can fade while the plane moves
     const plane = new Image(); plane.decoding = "async"; let planeOk = false;
+    const shadow = new Image(); shadow.decoding = "async"; let shadowOk = false;
     // load order like Apple's pages: the first fold and the key frames of every
     // sequence first, then each one coarse to fine (every 16th, 8th, … frame), so
     // any scroll position always has a nearby frame to show on a slow connection
@@ -271,9 +273,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
           // the drop: from above the header, across the title, onto its spot
           const u = intro * 39;
           const [dx, dy] = herm([[0, -380, -900, 10, 26], [26, -260, -120, 14, 10], [39, 0, 0, 2, 4]], u);
-          const f = ss((intro - 0.85) / 0.15);
-          if (planeOk) sprite(plane, dx * k * 1.36, dy * k * 1.36, 1 - f);
-          if (f > 0) sprite(ready.sp[0] ? imgs.sp[0] : null, 0, 0, f);
+          if (shadowOk) sprite(shadow, dx * k * 1.36 * 0.7, 0, ss((intro - 0.6) / 0.4));
+          if (planeOk) sprite(plane, dx * k * 1.36, dy * k * 1.36);
         }
       }
       else if (sgm.k === "ori") layer(frame("o" + s, x), 1, oz(x));
@@ -288,8 +289,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         sprite(im, OX[j] * 0.6 * R.w, 0);
       } else if (sgm.k === "exit") {
         const [dx, dy] = herm([[0, 0, 0, 0, -6], [14, -60, -60, -4, 4], [44, -200, VH / k, -4, 60]], x * 44);
+        if (shadowOk) sprite(shadow, dx * k * 0.7, 0, 1 - ss(x / 0.25));
         sprite(planeOk ? plane : null, dx * k, dy * k);
-        if (x < 0.2) sprite(ready.sp[0] ? imgs.sp[0] : null, 0, 0, 1 - x / 0.2);
       } else layer(frame("m", 1), ss(x / 0.6), lerp(1.08, 1, eio(x)));
 
       caps.forEach((e, i) => {
@@ -349,6 +350,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     function onScroll() { if (!raf) raf = requestAnimationFrame(tick); }
     plane.onload = () => { planeOk = true; onScroll(); };
     plane.src = "/cine/sp/plane.webp";
+    shadow.onload = () => { shadowOk = true; onScroll(); };
+    shadow.src = "/cine/sp/shadow.webp";
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", size);
     size();
