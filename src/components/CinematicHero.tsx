@@ -53,6 +53,10 @@ const OX = [0.0, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0001, -0.0007
 // the visible objects sit between these fractions of the frame width; the picture
 // is placed so that band stays clear of the captions on the left and the rail on the right
 const CL = 0.195, CR = 0.883;
+// on phones each product gets its own fit: where its frames (fold included, at the zoom
+// they are drawn) reach across the 16:9 picture, so the widest moment of each one
+// (the open envelope, the watch strap, the open Chocoramo) stays on screen and centred
+const EXT: Record<Seq, [number, number]> = { m: [0.184, 0.778], d: [0.094, 0.903], a: [0.312, 0.741], c: [0.204, 0.777], r: [0.125, 0.906] };
 
 // the story, in scroll units: the paper plane folds into each product, the product
 // plays, rewinds, folds back into the plane, and the plane spirals down to the next one
@@ -159,7 +163,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
     let W = 0, H = 0, dpr = 1, mob = false, hh = 0, VW = 0, VH = 0;
     // phone layout: caption and picture are stacked as one centred group
-    let mTop = 18, mImgY = 0, lastCh = 0;
+    let mTop = 18, mImgY = 0, lastCh = 0, ext: [number, number] = EXT.m;
+    const mW = () => Math.min((W * 0.9) / (ext[1] - ext[0]), W * 1.55);
     // desktop: the picture sits between the captions and the chapter rail
     let railX = 0, capR = 0;
     const rail = stage.querySelector<HTMLElement>(".cine-rail");
@@ -167,7 +172,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     // where a 16:9 frame sits at zoom 1
     const rect = () => {
       // phones: the band where the objects move fills the width, so nothing leaves the screen
-      if (mob) { const w = (W * 0.98) / (CR - CL), h = (w * 9) / 16; return { x: (W - (CR - CL) * w) / 2 - CL * w, y: mImgY, w, h }; }
+      if (mob) { const w = mW(), h = (w * 9) / 16; return { x: W / 2 - ((ext[0] + ext[1]) / 2) * w, y: mImgY, w, h }; }
       const L = capR + 28, room = (railX || W) - L;
       const w = Math.min(room / (CR - CL), W * 0.66, H * 1.8), h = (w * 9) / 16;
       return { x: L - CL * w + (room - (CR - CL) * w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
@@ -312,7 +317,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         let sw = 0, sh = 0;
         capOp.forEach((o, i) => { if (o > 0) { sw += o; sh += o * caps[i].offsetHeight; } });
         if (sw > 0) lastCh = sh / sw;
-        const h = (((W * 0.98) / (CR - CL)) * 9) / 16;
+        const sq = SEQ[Math.min(sgm.i, 4)];
+        if (sgm.k === "fly") { const a = EXT[sq], b = EXT[SEQ[sgm.i + 1]], e = eio(x); ext = [lerp(a[0], b[0], e), lerp(a[1], b[1], e)]; }
+        else ext = sgm.k === "exit" || sgm.k === "end" ? EXT.m : EXT[sq];
+        const h = (mW() * 9) / 16;
         // the feathered frame shows roughly its middle 80 %, and the dock needs ~96px at the bottom
         mTop = Math.max(18, (H - 96 - (lastCh + h * 0.78)) / 2);
         mImgY = mTop + lastCh + 6 - h * 0.06;
@@ -345,8 +353,9 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         let im: HTMLImageElement | null = ready.sp[j] ? imgs.sp[j] : null;
         if (!im) { const fr = frame("sp", x); im = fr ? fr.a : null; }
         // the clip already swings the plane; widen the swing so it passes over the next title
+        // (on phones the swing is damped instead, so the plane stays on the narrow screen)
         // …and drop it: the page scrolls up under it, so it sinks and the camera catches up
-        sprite(im, OX[j] * 0.6 * R.w, H * (mob ? 0.22 : 0.3) * Math.sin(Math.PI * x));
+        sprite(im, OX[j] * (mob ? -0.4 : 0.6) * R.w, H * (mob ? 0.22 : 0.3) * Math.sin(Math.PI * x));
       } else if (sgm.k === "exit") {
         const [dx, dy] = herm([[0, 0, 0, 0, -6], [14, -60, -60, -4, 4], [44, -200, VH / k, -4, 60]], x * 44);
         if (shadowOk) sprite(shadow, dx * k * 0.7, 0, 1 - ss(x / 0.25));
