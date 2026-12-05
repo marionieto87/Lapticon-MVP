@@ -44,7 +44,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="wrap app-bar">
           <Link className="logo only-desk" href="/app" aria-label="Lapticon">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="Lapticon" width={600} height={477} />
+            <img className="logo-light" src="/logo.png" alt="Lapticon" width={600} height={477} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="logo-dark" src="/logo-dark.png" alt="" aria-hidden="true" width={600} height={477} />
           </Link>
           <Popover
             className="account"

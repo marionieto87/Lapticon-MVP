@@ -316,7 +316,7 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
 
 /* cinematic cover: always on the light paper, whatever the theme, because the frames are light */
 .cine { position: relative; height: 2250vh; padding: 0; background: #F2F1EF; color: #053D57; }
-.cine-sticky { position: sticky; top: var(--hh, 0px); height: calc(100vh - var(--hh, 0px)); height: calc(100svh - var(--hh, 0px)); overflow: hidden; background: #F2F1EF; }
+.cine-sticky { position: sticky; top: var(--hh, 0px); height: calc(100vh - var(--hh, 0px)); height: calc(100svh - var(--hh, 0px)); height: calc(100dvh - var(--hh, 0px)); overflow: hidden; background: #F2F1EF; }
 .cine canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* the paper plane flies over everything, the header included, without catching clicks */
 .cine canvas.cine-fly { position: fixed; z-index: 6; pointer-events: none; }
@@ -332,7 +332,7 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
 .cine-ctas { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 28px; }
 .cine .btn-main { background: #006884; color: #fff; }
 .cine-link { color: #053D57; font-weight: 700; text-decoration: none; border-bottom: 2px solid #97BCC7; padding-bottom: 2px; }
-.cine-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); font-size: 13px; font-weight: 600; color: #3d5f70; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cine-hint { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); font-size: 13px; font-weight: 600; color: #3d5f70; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .cine-hint i { display: none; }
 @keyframes cine-drop { 0% { transform: scaleY(.2); transform-origin: top } 50% { transform: scaleY(1); transform-origin: top } 100% { transform: scaleY(.2); transform-origin: bottom } }
 .cine-rail { position: absolute; right: max(20px, calc((100vw - 1120px) / 2 - 120px)); top: 50%; transform: translateY(-50%); display: grid; gap: 4px; }
@@ -483,7 +483,7 @@ footer .foot-brand img { background: #F2F1EF; border-radius: 14px; padding: 10px
 /* pinned flight story: big captions travel up with the scroll while the plane flies */
 section.has-story { padding-top: 0; }
 .fs { position: relative; height: 480vh; }
-.fs-sticky { position: sticky; top: var(--hh, 72px); height: calc(100svh - var(--hh, 72px)); overflow: hidden; }
+.fs-sticky { position: sticky; top: var(--hh, 72px); height: calc(100svh - var(--hh, 72px)); height: calc(100dvh - var(--hh, 72px)); overflow: hidden; }
 .fs-grid { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; }
 .fs-caps { position: relative; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
 .fs-cap { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); will-change: transform, opacity; }
@@ -764,7 +764,14 @@ section.has-story { padding-top: 0; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) header.app-top { --surface: #053D57; --ink: #F2F1EF; --muted: #97BCC7; --line: #0d5170; --sky: #97BCC7; }
 }
-.app-top .logo { background: #fff; border-radius: 12px; padding: 2px 8px; }
+/* the logo has no badge: in dark mode its wordmark turns light instead */
+.app-top .logo .logo-dark { display: none; }
+:root[data-theme="dark"] .app-top .logo .logo-light { display: none; }
+:root[data-theme="dark"] .app-top .logo .logo-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app-top .logo .logo-light { display: none; }
+  :root:not([data-theme="light"]) .app-top .logo .logo-dark { display: block; }
+}
 
 /* B1 compact card without photo, B5 weight, B6 per kilo */
 .req.req-compact { grid-template-rows: none; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 12px; padding: 14px; }

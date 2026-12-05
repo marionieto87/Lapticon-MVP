@@ -53,6 +53,10 @@ const OX = [0.0, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0001, -0.0007
 // the visible objects sit between these fractions of the frame width; the picture
 // is placed so that band stays clear of the captions on the left and the rail on the right
 const CL = 0.195, CR = 0.883;
+// on phones each product gets its own fit: where its frames (fold included, at the zoom
+// they are drawn) reach across the 16:9 picture, so the widest moment of each one
+// (the open envelope, the watch strap, the open Chocoramo) stays on screen and centred
+const EXT: Record<Seq, [number, number]> = { m: [0.184, 0.778], d: [0.094, 0.903], a: [0.312, 0.741], c: [0.204, 0.777], r: [0.125, 0.906] };
 
 // the story, in scroll units: the paper plane folds into each product, the product
 // plays, rewinds, folds back into the plane, and the plane spirals down to the next one
@@ -63,7 +67,9 @@ const SEGS: Seg[] = (() => {
   const add = (k: Seg["k"], i: number, len: number) => { out.push({ k, i, a: u, b: u + len }); u += len; };
   add("rest", 0, 0.06);
   SEQ.forEach((_, i) => {
-    add("ori", i, 1.2); add("clip", i, 1.3); add("rew", i, 0.6); add("orr", i, 1.0);
+    // the first fold (plane into suitcase) plays on its own when the page opens
+    if (i > 0) add("ori", i, 1.2);
+    add("clip", i, 1.3); add("rew", i, 0.6); add("orr", i, 1.0);
     if (i < SEQ.length - 1) add("fly", i, 1.5);
   });
   add("exit", 4, 0.55); add("end", 5, 0.5);
@@ -125,14 +131,17 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const order: [string, number][] = [];
     const seen = new Set<string>();
     const push = (id: string, k: number) => { const key = id + k; if (!seen.has(key)) { seen.add(key); order.push([id, k]); } };
-    for (let k = 0; k < SETS.om.n; k += 4) push("om", k);
+    // the first fold plays on its own right after the drop, so all of it comes first
+    for (const step of [4, 2, 1]) for (let k = 0; k < SETS.om.n; k += step) push("om", k);
+    const nOm = order.length;
     for (const id of ORDER) { push(id, 0); push(id, SETS[id].n - 1); }
     for (const step of [16, 8, 4, 2, 1]) for (const id of ORDER) for (let k = 0; k < SETS[id].n; k += step) push(id, k);
     if (still) order.splice(0, order.length, ["m", SETS.m.n - 1]);
     let next = 0, active = 0;
     const pump = () => {
       // while the plane drops in, only its landing picture loads, so nothing decodes mid-flight
-      while (alive && active < (intro < 1 ? (next === 0 ? 1 : 0) : 6) && next < order.length) {
+      // then the first fold's frames, a few at a time, then everything else
+      while (alive && active < (fold < 1 ? (next === 0 ? 1 : next < nOm && intro > 0.05 ? 2 : 0) : 6) && next < order.length) {
         const [id, k] = order[next++];
         const im = imgs[id][k];
         active++;
@@ -154,7 +163,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
     let W = 0, H = 0, dpr = 1, mob = false, hh = 0, VW = 0, VH = 0;
     // phone layout: caption and picture are stacked as one centred group
-    let mTop = 18, mImgY = 0, lastCh = 0;
+    let mTop = 18, mImgY = 0, lastCh = 0, ext: [number, number] = EXT.m;
+    const mW = () => Math.min((W * 0.9) / (ext[1] - ext[0]), W * 1.55);
     // desktop: the picture sits between the captions and the chapter rail
     let railX = 0, capR = 0;
     const rail = stage.querySelector<HTMLElement>(".cine-rail");
@@ -162,7 +172,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     // where a 16:9 frame sits at zoom 1
     const rect = () => {
       // phones: the band where the objects move fills the width, so nothing leaves the screen
-      if (mob) { const w = (W * 0.98) / (CR - CL), h = (w * 9) / 16; return { x: (W - (CR - CL) * w) / 2 - CL * w, y: mImgY, w, h }; }
+      if (mob) { const w = mW(), h = (w * 9) / 16; return { x: W / 2 - ((ext[0] + ext[1]) / 2) * w, y: mImgY, w, h }; }
       const L = capR + 28, room = (railX || W) - L;
       const w = Math.min(room / (CR - CL), W * 0.66, H * 1.8), h = (w * 9) / 16;
       return { x: L - CL * w + (room - (CR - CL) * w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
@@ -264,9 +274,12 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const progress = () => (cur < 0 ? target() : cur);
     // the opening: the plane drops in from above the header on its own, once
     let introT0 = -1, intro = still ? 1 : 0, settled = false;
+    // …and then folds into the suitcase on its own; scrolling starts from the suitcase
+    let foldT0 = -1, fold = still ? 1 : 0;
+    const FOLD_MS = 2600;
     // the drop starts once the page has painted and the fonts have swapped, so no layout work lands mid-flight
     const INTRO_MS = 2300;
-    (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { settled = true; onScroll(); })));
+    (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { settled = true; size(); onScroll(); })));
 
     // the opening drop alone: only the plane's own canvas changes, so nothing else is repainted
     let stagePainted = false;
@@ -304,7 +317,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         let sw = 0, sh = 0;
         capOp.forEach((o, i) => { if (o > 0) { sw += o; sh += o * caps[i].offsetHeight; } });
         if (sw > 0) lastCh = sh / sw;
-        const h = (((W * 0.98) / (CR - CL)) * 9) / 16;
+        const sq = SEQ[Math.min(sgm.i, 4)];
+        if (sgm.k === "fly") { const a = EXT[sq], b = EXT[SEQ[sgm.i + 1]], e = eio(x); ext = [lerp(a[0], b[0], e), lerp(a[1], b[1], e)]; }
+        else ext = sgm.k === "exit" || sgm.k === "end" ? EXT.m : EXT[sq];
+        const h = (mW() * 9) / 16;
         // the feathered frame shows roughly its middle 80 %, and the dock needs ~96px at the bottom
         mTop = Math.max(18, (H - 96 - (lastCh + h * 0.78)) / 2);
         mImgY = mTop + lastCh + 6 - h * 0.06;
@@ -320,7 +336,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
 
       if (still) layer(frame("m", 1));
       else if (sgm.k === "rest") {
-        if (intro >= 1) layer(frame("om", 0));
+        if (intro >= 1) layer(frame("om", fold < 1 ? eio(fold) : 1));
         else {
           dropPlane(k);
         }
@@ -337,8 +353,9 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         let im: HTMLImageElement | null = ready.sp[j] ? imgs.sp[j] : null;
         if (!im) { const fr = frame("sp", x); im = fr ? fr.a : null; }
         // the clip already swings the plane; widen the swing so it passes over the next title
+        // (on phones the swing is damped instead, so the plane stays on the narrow screen)
         // …and drop it: the page scrolls up under it, so it sinks and the camera catches up
-        sprite(im, OX[j] * 0.6 * R.w, H * (mob ? 0.22 : 0.3) * Math.sin(Math.PI * x));
+        sprite(im, OX[j] * (mob ? -0.4 : 0.6) * R.w, H * (mob ? 0.22 : 0.3) * Math.sin(Math.PI * x));
       } else if (sgm.k === "exit") {
         const [dx, dy] = herm([[0, 0, 0, 0, -6], [14, -60, -60, -4, 4], [44, -200, VH / k, -4, 60]], x * 44);
         if (shadowOk) sprite(shadow, dx * k * 0.7, 0, 1 - ss(x / 0.25));
@@ -363,9 +380,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       dots.forEach((d, i) => { d.classList.toggle("on", i === chapIdx); d.setAttribute("aria-current", i === chapIdx ? "step" : "false"); });
       hint.style.opacity = String(1 - sg(p, 0, 0.02));
       bar.style.transform = `scaleX(${p / END})`;
-      // the floating call to action shows while the products play
-      const clip0 = SEGS.find((g) => g.k === "clip")!.a, exit = SEGS.find((g) => g.k === "exit")!.a;
-      dock.classList.toggle("on", q > clip0 && q < exit);
+      // the floating call to action stays on while the products play
+      // (from the start: it is the cover's only pair of buttons)
+      const exit = SEGS.find((g) => g.k === "exit")!.a;
+      dock.classList.toggle("on", q < exit);
     }
 
     const size = () => {
@@ -392,11 +410,14 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       if (Math.abs(t - cur) < 0.0004) cur = t;
       // the opening drop runs on its own clock, and is skipped once the reader has scrolled on
       let more = false;
-      if (intro < 1) {
-        if (cur / END > SEGS[0].b) intro = 1;
-        else if (planeOk && ready.om[0] && settled) { if (introT0 < 0) introT0 = now; intro = Math.min(1, (now - introT0) / INTRO_MS); more = intro < 1; }
+      if (fold < 1) {
+        if (cur / END > SEGS[0].b) intro = fold = 1;
+        else if (intro < 1) {
+          if (planeOk && ready.om[0] && settled) { if (introT0 < 0) introT0 = now; intro = Math.min(1, (now - introT0) / INTRO_MS); }
+          more = true;
+        } else if (ready.om.every(Boolean)) { if (foldT0 < 0) foldT0 = now; fold = Math.min(1, (now - foldT0) / FOLD_MS); more = fold < 1; }
         else more = true;
-        if (intro >= 1) pump();
+        pump();
       }
       draw();
       if (cur !== t || more) raf = requestAnimationFrame(tick);
@@ -431,13 +452,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       <div className="cine-sticky">
         <canvas ref={canvasRef} aria-hidden="true" />
         <div className="cine-cap">
-          <p className="cine-eyebrow">{t.hero_eyebrow}</p>
           <h1>{t.hero_title}</h1>
           <p className="cine-lead">{t.hero_lead}</p>
-          <div className="cine-ctas">
-            <Link className="btn btn-main" href={sendHref}>{t.cta_send}</Link>
-            <Link className="cine-link" href={travelHref}>{t.cta_travel_q}</Link>
-          </div>
         </div>
         <div className="cine-cap"><p className="cine-eyebrow">{t.docs_eyebrow}</p><h2>{t.docs_title}</h2><p className="cine-lead">{t.docs_lead}</p></div>
         <div className="cine-cap"><p className="cine-eyebrow">{t.tech_eyebrow}</p><h2>{t.tech_title}</h2><p className="cine-lead">{t.tech_lead}</p></div>
