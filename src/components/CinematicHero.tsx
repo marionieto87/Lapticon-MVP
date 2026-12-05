@@ -371,9 +371,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       dots.forEach((d, i) => { d.classList.toggle("on", i === chapIdx); d.setAttribute("aria-current", i === chapIdx ? "step" : "false"); });
       hint.style.opacity = String(1 - sg(p, 0, 0.02));
       bar.style.transform = `scaleX(${p / END})`;
-      // the floating call to action shows while the products play
-      const clip0 = SEGS.find((g) => g.k === "clip")!.a, exit = SEGS.find((g) => g.k === "exit")!.a;
-      dock.classList.toggle("on", q > clip0 && q < exit);
+      // the floating call to action stays on while the products play
+      // (from the start: it is the cover's only pair of buttons)
+      const exit = SEGS.find((g) => g.k === "exit")!.a;
+      dock.classList.toggle("on", q < exit);
     }
 
     const size = () => {
@@ -442,13 +443,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       <div className="cine-sticky">
         <canvas ref={canvasRef} aria-hidden="true" />
         <div className="cine-cap">
-          <p className="cine-eyebrow">{t.hero_eyebrow}</p>
           <h1>{t.hero_title}</h1>
           <p className="cine-lead">{t.hero_lead}</p>
-          <div className="cine-ctas">
-            <Link className="btn btn-main" href={sendHref}>{t.cta_send}</Link>
-            <Link className="cine-link" href={travelHref}>{t.cta_travel_q}</Link>
-          </div>
         </div>
         <div className="cine-cap"><p className="cine-eyebrow">{t.docs_eyebrow}</p><h2>{t.docs_title}</h2><p className="cine-lead">{t.docs_lead}</p></div>
         <div className="cine-cap"><p className="cine-eyebrow">{t.tech_eyebrow}</p><h2>{t.tech_title}</h2><p className="cine-lead">{t.tech_lead}</p></div>
