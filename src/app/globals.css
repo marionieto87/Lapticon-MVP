@@ -967,3 +967,12 @@ section.has-story { padding-top: 0; }
   .fs-dock-alt { font-size: 13px; padding-right: 10px; white-space: normal; line-height: 1.2; text-align: right; }
 }
 .fs.still .fs-dock { position: static; transform: none; margin: 8px auto 0; width: max-content; max-width: 100%; }
+
+/* the light cover melts into the page below it instead of ending on a hard edge (dark theme) */
+#como { border-top: 0; background: linear-gradient(to bottom, #F2F1EF 0, var(--bg) clamp(220px, 32vh, 360px)); }
+/* closing band: one centred column, and the colour arrives gradually from the page above */
+.closing { border-top: 0; background: linear-gradient(to bottom, var(--bg) 0, var(--band) clamp(140px, 16vw, 240px)); padding-top: clamp(150px, 18vw, 260px); }
+.closing-in { max-width: 760px; margin-inline: auto; text-align: center; }
+.closing-in .eyebrow { justify-content: center; }
+.closing-in p:not(.eyebrow) { margin-inline: auto; }
+.closing-in .closing-cta { justify-content: center; }

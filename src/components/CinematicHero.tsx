@@ -131,8 +131,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     if (still) order.splice(0, order.length, ["m", SETS.m.n - 1]);
     let next = 0, active = 0;
     const pump = () => {
-      // while the plane drops in, decode one picture at a time so the drop stays smooth
-      while (alive && active < (intro < 1 ? 1 : 6) && next < order.length) {
+      // while the plane drops in, only its landing picture loads, so nothing decodes mid-flight
+      while (alive && active < (intro < 1 ? (next === 0 ? 1 : 0) : 6) && next < order.length) {
         const [id, k] = order[next++];
         const im = imgs[id][k];
         active++;
@@ -211,11 +211,36 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     };
     // the flying plane is drawn on its own canvas above the header and the captions
     let flyTop = 0;
+    // where the plane was drawn last, so the drop only clears that patch
+    let dirty: [number, number, number, number][] = [];
+    // the plane and shadow pictures are full 1280×720 frames that are mostly empty: crop each
+    // once to what it shows, so every frame of the flight copies a small bitmap instead
+    const crops = new Map<HTMLImageElement, { c: HTMLCanvasElement; x: number; y: number }>();
+    const crop = (im: HTMLImageElement) => {
+      let e = crops.get(im);
+      if (e) return e;
+      const w = im.naturalWidth, h = im.naturalHeight, t = document.createElement("canvas");
+      t.width = w; t.height = h;
+      const tc = t.getContext("2d")!; tc.drawImage(im, 0, 0);
+      const d = tc.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = 0, y1 = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < x0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+      const c = document.createElement("canvas"); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+      c.getContext("2d")!.drawImage(t, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+      e = { c, x: x0 / w, y: y0 / h }; crops.set(im, e);
+      return e;
+    };
     const sprite = (im: HTMLImageElement | null, dx: number, dy: number, alpha = 1) => {
       if (!im || alpha <= 0) return;
       const R = rect();
       fx.globalAlpha = alpha;
-      fx.drawImage(im, R.x + dx, flyTop + R.y + dy, R.w, R.h);
+      if (im === plane || im === shadow) {
+        const e = crop(im), sx = R.w / im.naturalWidth;
+        const X = R.x + dx + e.x * R.w, Y = flyTop + R.y + dy + e.y * R.h, w = e.c.width * sx, h = e.c.height * sx;
+        fx.drawImage(e.c, X, Y, w, h);
+        dirty.push([X - 2, Y - 2, w + 4, h + 4]);
+      } else fx.drawImage(im, R.x + dx, flyTop + R.y + dy, R.w, R.h);
       fx.globalAlpha = 1;
     };
     // cubic Hermite through keys (time, x, y, vx, vy) in px and px per unit time
@@ -238,12 +263,33 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     let cur = -1;
     const progress = () => (cur < 0 ? target() : cur);
     // the opening: the plane drops in from above the header on its own, once
-    let introT0 = -1, intro = still ? 1 : 0;
+    let introT0 = -1, intro = still ? 1 : 0, settled = false;
+    // the drop starts once the page has painted and the fonts have swapped, so no layout work lands mid-flight
+    const INTRO_MS = 2300;
+    (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { settled = true; onScroll(); })));
 
+    // the opening drop alone: only the plane's own canvas changes, so nothing else is repainted
+    let stagePainted = false;
+    const dropPlane = (k: number) => {
+      // the drop: from above the header, across the title, onto its spot
+      const u = intro * 39;
+      const [dx, dy] = herm([[0, -380, -900, 10, 26], [26, -260, -120, 14, 10], [39, 0, 0, 2, 4]], u);
+      const sx = mob ? 0.45 : 1;
+      if (shadowOk) sprite(shadow, dx * k * 1.36 * 0.7 * sx, 0, ss((intro - 0.6) / 0.4));
+      if (planeOk) sprite(plane, dx * k * 1.36 * sx, dy * k * 1.36);
+    };
     function draw() {
       const p = still ? 0 : progress();
       const q = p / END;
       const sgm = segAt(q), x = sg(q, sgm.a, sgm.b);
+      if (!still && sgm.k === "rest" && intro < 1 && stagePainted) {
+        fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        for (const d of dirty) fx.clearRect(d[0], d[1], d[2], d[3]);
+        dirty = [];
+        dropPlane(rect().w / 1280);
+        return;
+      }
+      stagePainted = sgm.k === "rest" && intro < 1;
       // captions: one per product, the closing line last; during a flight the page
       // seems to scroll, so the old caption slides up and the next one comes in from below
       const D = H * (mob ? 0.5 : 0.55);
@@ -265,7 +311,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       }
       cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingQuality = "high";
       cx.fillStyle = "#F2F1EF"; cx.fillRect(0, 0, W, H);
-      fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, VW, VH); fx.imageSmoothingQuality = "high";
+      fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, VW, VH); fx.imageSmoothingQuality = "high"; dirty = [];
       flyTop = cv.getBoundingClientRect().top;
       const R = rect(), k = R.w / 1280;
       const s = SEQ[Math.min(sgm.i, 4)];
@@ -276,12 +322,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       else if (sgm.k === "rest") {
         if (intro >= 1) layer(frame("om", 0));
         else {
-          // the drop: from above the header, across the title, onto its spot
-          const u = intro * 39;
-          const [dx, dy] = herm([[0, -380, -900, 10, 26], [26, -260, -120, 14, 10], [39, 0, 0, 2, 4]], u);
-          const sx = mob ? 0.45 : 1;
-          if (shadowOk) sprite(shadow, dx * k * 1.36 * 0.7 * sx, 0, ss((intro - 0.6) / 0.4));
-          if (planeOk) sprite(plane, dx * k * 1.36 * sx, dy * k * 1.36);
+          dropPlane(k);
         }
       }
       else if (sgm.k === "ori") layer(frame("o" + s, x), 1, oz(x));
@@ -339,6 +380,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       const cr = cv.getBoundingClientRect();
       railX = !mob && rail && rail.offsetParent ? rail.getBoundingClientRect().left - cr.left - 24 : 0;
       capR = mob ? 0 : Math.max(...caps.map((c) => c.offsetLeft + c.offsetWidth));
+      stagePainted = false;
       draw();
     };
     let raf = 0;
@@ -352,7 +394,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       let more = false;
       if (intro < 1) {
         if (cur / END > SEGS[0].b) intro = 1;
-        else if (planeOk && ready.om[0]) { if (introT0 < 0) introT0 = now; intro = Math.min(1, (now - introT0) / 1700); more = intro < 1; }
+        else if (planeOk && ready.om[0] && settled) { if (introT0 < 0) introT0 = now; intro = Math.min(1, (now - introT0) / INTRO_MS); more = intro < 1; }
         else more = true;
         if (intro >= 1) pump();
       }
@@ -360,9 +402,9 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       if (cur !== t || more) raf = requestAnimationFrame(tick);
     };
     function onScroll() { if (!raf) raf = requestAnimationFrame(tick); }
-    plane.onload = () => { planeOk = true; onScroll(); };
+    plane.onload = () => { const ok = () => { crop(plane); planeOk = true; onScroll(); }; (plane.decode ? plane.decode() : Promise.resolve()).then(ok, ok); };
     plane.src = "/cine/sp/plane.webp";
-    shadow.onload = () => { shadowOk = true; onScroll(); };
+    shadow.onload = () => { crop(shadow); shadowOk = true; onScroll(); };
     shadow.src = "/cine/sp/shadow.webp";
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", size);
