@@ -45,6 +45,9 @@ const SEQ = ["m", "d", "a", "c", "r"] as const;
 type Seq = (typeof SEQ)[number];
 // how far the paper plane itself moves sideways in each frame of the spiral clip
 // (fraction of the frame width), so the flight can be widened over the captions
+// where each spiral frame sits on an even-speed clock (from the plane's own sideways motion),
+// so the flight never rushes through one turn and then hangs still
+const SPT = [0.0, 0.0036, 0.0071, 0.0107, 0.0143, 0.0182, 0.0221, 0.028, 0.0349, 0.0428, 0.0523, 0.0587, 0.0661, 0.0808, 0.1036, 0.1509, 0.1868, 0.219, 0.2471, 0.2702, 0.2871, 0.2935, 0.3019, 0.32, 0.3404, 0.3703, 0.4037, 0.4377, 0.4698, 0.5034, 0.5374, 0.5708, 0.603, 0.6333, 0.6593, 0.6817, 0.7, 0.7065, 0.7156, 0.7404, 0.7739, 0.8112, 0.8467, 0.8758, 0.9071, 0.928, 0.9375, 0.9458, 0.9571, 0.9628, 0.9673, 0.9711, 0.9749, 0.9784, 0.982, 0.9856, 0.9892, 0.9928, 0.9964, 1.0];
 const OX = [0.0, -0.0, -0.0, -0.0, -0.0, -0.0007, -0.0002, 0.0037, 0.0093, 0.0167, 0.0266, 0.0314, 0.025, 0.0062, -0.0261, -0.0997, -0.1542, -0.2024, -0.2437, -0.2766, -0.299, -0.3038, -0.3119, -0.2874, -0.259, -0.2148, -0.1646, -0.1133, -0.0652, -0.0147, 0.0365, 0.0867, 0.1349, 0.1799, 0.2176, 0.2493, 0.2742, 0.2693, 0.2787, 0.243, 0.1926, 0.1359, 0.0822, 0.0392, -0.0076, -0.0368, -0.0269, -0.019, -0.0059, -0.0023, -0.0008, -0.0004, -0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0001];
 // the visible objects sit between these fractions of the frame width; the picture
 // is placed so that band stays clear of the captions on the left and the rail on the right
@@ -57,10 +60,10 @@ const SEGS: Seg[] = (() => {
   const out: Seg[] = [];
   let u = 0;
   const add = (k: Seg["k"], i: number, len: number) => { out.push({ k, i, a: u, b: u + len }); u += len; };
-  add("rest", 0, 0.25);
+  add("rest", 0, 0.06);
   SEQ.forEach((_, i) => {
     add("ori", i, 1); add("clip", i, 1.3); add("rew", i, 0.45); add("orr", i, 0.7);
-    if (i < SEQ.length - 1) add("fly", i, 0.9);
+    if (i < SEQ.length - 1) add("fly", i, 1.3);
   });
   add("exit", 4, 0.55); add("end", 5, 0.5);
   return out.map((s) => ({ ...s, a: s.a / u, b: s.b / u }));
@@ -156,7 +159,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
 
     // where a 16:9 frame sits at zoom 1
     const rect = () => {
-      if (mob) { const w = W * 1.55, h = (w * 9) / 16; return { x: (W - w) / 2 - W * 0.02, y: mImgY, w, h }; }
+      // phones: the band where the objects move fills the width, so nothing leaves the screen
+      if (mob) { const w = (W * 0.98) / (CR - CL), h = (w * 9) / 16; return { x: (W - (CR - CL) * w) / 2 - CL * w, y: mImgY, w, h }; }
       const L = capR + 28, room = (railX || W) - L;
       const w = Math.min(room / (CR - CL), W * 0.66, H * 1.8), h = (w * 9) / 16;
       return { x: L - CL * w + (room - (CR - CL) * w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
@@ -240,7 +244,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       const sgm = segAt(q), x = sg(q, sgm.a, sgm.b);
       // captions: one per product, the closing line last; during a flight the page
       // seems to scroll, so the old caption slides up and the next one comes in from below
-      const D = mob ? 40 : H * 0.3;
+      const D = H * (mob ? 0.5 : 0.55);
       const capOp = caps.map(() => 0), capDy = caps.map(() => 0);
       if (sgm.k === "fly" || sgm.k === "exit") {
         const e = eio(x), i = sgm.i;
@@ -252,7 +256,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         let sw = 0, sh = 0;
         capOp.forEach((o, i) => { if (o > 0) { sw += o; sh += o * caps[i].offsetHeight; } });
         if (sw > 0) lastCh = sh / sw;
-        const h = (W * 1.55 * 9) / 16;
+        const h = (((W * 0.98) / (CR - CL)) * 9) / 16;
         // the feathered frame shows roughly its middle 80 %, and the dock needs ~96px at the bottom
         mTop = Math.max(18, (H - 96 - (lastCh + h * 0.78)) / 2);
         mImgY = mTop + lastCh + 6 - h * 0.06;
@@ -273,8 +277,9 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
           // the drop: from above the header, across the title, onto its spot
           const u = intro * 39;
           const [dx, dy] = herm([[0, -380, -900, 10, 26], [26, -260, -120, 14, 10], [39, 0, 0, 2, 4]], u);
-          if (shadowOk) sprite(shadow, dx * k * 1.36 * 0.7, 0, ss((intro - 0.6) / 0.4));
-          if (planeOk) sprite(plane, dx * k * 1.36, dy * k * 1.36);
+          const sx = mob ? 0.45 : 1;
+          if (shadowOk) sprite(shadow, dx * k * 1.36 * 0.7 * sx, 0, ss((intro - 0.6) / 0.4));
+          if (planeOk) sprite(plane, dx * k * 1.36 * sx, dy * k * 1.36);
         }
       }
       else if (sgm.k === "ori") layer(frame("o" + s, x), 1, oz(x));
@@ -282,11 +287,15 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       else if (sgm.k === "rew") layer(frame(s, 1 - eio(x)), 1, s === "c" ? 0.74 : 1, s === "c");
       else if (sgm.k === "orr") layer(frame("o" + s, 1 - x), 1, oz(1 - x));
       else if (sgm.k === "fly") {
-        const j = Math.min(N_SP - 1, Math.round(x * (N_SP - 1)));
+        const u = eio(x);
+        let j = 0;
+        while (j < N_SP - 1 && SPT[j + 1] <= u) j++;
+        if (j < N_SP - 1 && u - SPT[j] > (SPT[j + 1] - SPT[j]) / 2) j++;
         let im: HTMLImageElement | null = ready.sp[j] ? imgs.sp[j] : null;
         if (!im) { const fr = frame("sp", x); im = fr ? fr.a : null; }
         // the clip already swings the plane; widen the swing so it passes over the next title
-        sprite(im, OX[j] * 0.6 * R.w, 0);
+        // …and drop it: the page scrolls up under it, so it sinks and the camera catches up
+        sprite(im, OX[j] * 0.6 * R.w, H * (mob ? 0.22 : 0.3) * Math.sin(Math.PI * x));
       } else if (sgm.k === "exit") {
         const [dx, dy] = herm([[0, 0, 0, 0, -6], [14, -60, -60, -4, 4], [44, -200, VH / k, -4, 60]], x * 44);
         if (shadowOk) sprite(shadow, dx * k * 0.7, 0, 1 - ss(x / 0.25));
