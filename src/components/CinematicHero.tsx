@@ -382,9 +382,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
 
   return (
     <section className="cine" ref={stageRef} aria-label={t.hero_title}>
+      {/* outside the sticky stage, whose stacking context would keep the plane under the header */}
+      <canvas ref={flyRef} className="cine-fly" aria-hidden="true" />
       <div className="cine-sticky">
         <canvas ref={canvasRef} aria-hidden="true" />
-        <canvas ref={flyRef} className="cine-fly" aria-hidden="true" />
         <div className="cine-cap">
           <p className="cine-eyebrow">{t.hero_eyebrow}</p>
           <h1>{t.hero_title}</h1>
