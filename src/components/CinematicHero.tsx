@@ -140,8 +140,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     let next = 0, active = 0;
     const pump = () => {
       // while the plane drops in, only its landing picture loads, so nothing decodes mid-flight
-      // then the first fold's frames, a few at a time, then everything else
-      while (alive && active < (fold < 1 ? (next === 0 ? 1 : next < nOm && intro > 0.05 ? 2 : 0) : 6) && next < order.length) {
+      // the first fold's frames load right away, alongside the drop, then everything else
+      while (alive && active < (fold < 1 ? (next < nOm ? 6 : 0) : 6) && next < order.length) {
         const [id, k] = order[next++];
         const im = imgs[id][k];
         active++;
@@ -275,10 +275,18 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     // the opening: the plane drops in from above the header on its own, once
     let introT0 = -1, intro = still ? 1 : 0, settled = false;
     // …and then folds into the suitcase on its own; scrolling starts from the suitcase
-    let foldT0 = -1, fold = still ? 1 : 0;
-    const FOLD_MS = 2600;
+    let foldT0 = -1, fold = still ? 1 : 0, dropEnd = -1;
+    const FOLD_MS = 3100;
+    // the fold clip glides as a plane for its first ~40 % and changes in the middle third:
+    // pass the glide quickly and give the plane-to-suitcase change (white to teal) most of the time
+    const FK = [[0, 0], [0.2, 0.42], [0.85, 0.72], [1, 1]];
+    const foldPos = (u: number) => {
+      const v = 0.5 * u + 0.5 * ss(u);
+      for (let i = 1; i < FK.length; i++) if (v <= FK[i][0]) return lerp(FK[i - 1][1], FK[i][1], (v - FK[i - 1][0]) / (FK[i][0] - FK[i - 1][0]));
+      return 1;
+    };
     // the drop starts once the page has painted and the fonts have swapped, so no layout work lands mid-flight
-    const INTRO_MS = 2300;
+    const INTRO_MS = 2000;
     (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { settled = true; size(); onScroll(); })));
 
     // the opening drop alone: only the plane's own canvas changes, so nothing else is repainted
@@ -336,7 +344,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
 
       if (still) layer(frame("m", 1));
       else if (sgm.k === "rest") {
-        if (intro >= 1) layer(frame("om", fold < 1 ? eio(fold) : 1));
+        if (intro >= 1) layer(frame("om", fold < 1 ? foldPos(fold) : 1));
         else {
           dropPlane(k);
         }
@@ -415,8 +423,18 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         else if (intro < 1) {
           if (planeOk && ready.om[0] && settled) { if (introT0 < 0) introT0 = now; intro = Math.min(1, (now - introT0) / INTRO_MS); }
           more = true;
-        } else if (ready.om.every(Boolean)) { if (foldT0 < 0) foldT0 = now; fold = Math.min(1, (now - foldT0) / FOLD_MS); more = fold < 1; }
-        else more = true;
+        } else {
+          // the fold starts as soon as the drop lands: it needs every 4th frame (the rest fill in
+          // while it plays), and never holds the plane still for more than a moment
+          if (foldT0 < 0) {
+            if (dropEnd < 0) dropEnd = now;
+            let ok = true;
+            for (let k = 0; k < SETS.om.n; k += 4) if (!ready.om[k]) { ok = false; break; }
+            if (ok || now - dropEnd > 150) foldT0 = now;
+          }
+          if (foldT0 >= 0) fold = Math.min(1, (now - foldT0) / FOLD_MS);
+          more = fold < 1;
+        }
         pump();
       }
       draw();
