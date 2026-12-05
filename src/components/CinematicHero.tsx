@@ -150,7 +150,16 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const tx = tmp.getContext("2d")!;
     tx.imageSmoothingQuality = "high";
     const mask = document.createElement("canvas"); mask.width = FW; mask.height = FH;
-    const mx = mask.getContext("2d")!; mx.filter = `blur(${46 * fs}px)`; mx.fillStyle = "#000"; mx.fillRect(110 * fs, 80 * fs, FW - 220 * fs, FH - 160 * fs);
+    // Built pixel by pixel: Safari ignores ctx.filter, so a blurred rect came out as a hard crop on iPhones.
+    {
+      const mx = mask.getContext("2d")!, img = mx.createImageData(FW, FH), d = img.data, r = 92 * fs;
+      const ss = (v: number) => { const t = Math.min(1, Math.max(0, (v + r) / (2 * r))); return t * t * (3 - 2 * t); };
+      const ax = new Float32Array(FW), ay = new Float32Array(FH);
+      for (let x = 0; x < FW; x++) ax[x] = ss(x - 110 * fs) * ss(FW - 110 * fs - x);
+      for (let y = 0; y < FH; y++) ay[y] = ss(y - 80 * fs) * ss(FH - 80 * fs - y);
+      for (let y = 0, i = 3; y < FH; y++) for (let x = 0; x < FW; x++, i += 4) d[i] = 255 * ax[x] * ay[y];
+      mx.putImageData(img, 0, 0);
+    }
 
     const layer = (fr: Fr | null, alpha: number, z = 1, f: [number, number] = [0.5, 0.5], pull = 0) => {
       if (!fr || alpha <= 0) return;
