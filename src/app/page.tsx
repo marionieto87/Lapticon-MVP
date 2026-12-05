@@ -152,7 +152,7 @@ export default async function Landing() {
         </section>
 
         <section className="band closing" id="registro">
-          <div className="wrap closing-grid">
+          <div className="wrap closing-in">
             <div>
               <p className="eyebrow">{t.close_eyebrow}</p>
               <h2 className="closing-t">{t.cine.hero_title}</h2>
@@ -162,8 +162,6 @@ export default async function Landing() {
                 <Link className="closing-link" href={user ? "/app/viajes/nuevo" : start}>{t.cine.cta_travel_q}</Link>
               </div>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="closing-img" src="/cine/m95.webp" alt="" width={1280} height={720} loading="lazy" />
           </div>
         </section>
       </main>
