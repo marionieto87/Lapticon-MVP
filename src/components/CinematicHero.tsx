@@ -131,7 +131,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     if (still) order.splice(0, order.length, ["m", SETS.m.n - 1]);
     let next = 0, active = 0;
     const pump = () => {
-      while (alive && active < 6 && next < order.length) {
+      // while the plane drops in, decode one picture at a time so the drop stays smooth
+      while (alive && active < (intro < 1 ? 1 : 6) && next < order.length) {
         const [id, k] = order[next++];
         const im = imgs[id][k];
         active++;
@@ -353,6 +354,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         if (cur / END > SEGS[0].b) intro = 1;
         else if (planeOk && ready.om[0]) { if (introT0 < 0) introT0 = now; intro = Math.min(1, (now - introT0) / 1700); more = intro < 1; }
         else more = true;
+        if (intro >= 1) pump();
       }
       draw();
       if (cur !== t || more) raf = requestAnimationFrame(tick);

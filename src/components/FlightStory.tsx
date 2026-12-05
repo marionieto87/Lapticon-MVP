@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { FlightPath, type Kit } from "./FlightPath";
 
@@ -6,8 +7,10 @@ import { FlightPath, type Kit } from "./FlightPath";
 // with the scroll (the section title first, then each step), one leaving as
 // the next arrives, while the paper plane flies the route frame by frame and
 // lands as a sombrero vueltiao on the last step. Full panels follow.
-export function FlightStory({ from, to, eyebrow, title, lead, steps, kit = "hat" }: {
+export function FlightStory({ from, to, eyebrow, title, lead, steps, kit = "hat", cta, alt }: {
   from: string; to: string; kit?: Kit; eyebrow: string; title: string; lead: string; steps: { t: string; d: string }[];
+  // the call to action stays on screen for the whole flight
+  cta?: { href: string; label: string }; alt?: { href: string; label: string };
 }) {
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -74,6 +77,12 @@ export function FlightStory({ from, to, eyebrow, title, lead, steps, kit = "hat"
           </div>
           <div className="fs-fly"><FlightPath from={from} to={to} story kit={kit} /></div>
         </div>
+        {cta && (
+          <div className="fs-dock">
+            <Link className="btn btn-main" href={cta.href}>{cta.label}</Link>
+            {alt && <Link className="fs-dock-alt" href={alt.href}>{alt.label}</Link>}
+          </div>
+        )}
       </div>
     </div>
   );

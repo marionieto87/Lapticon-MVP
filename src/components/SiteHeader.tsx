@@ -15,7 +15,6 @@ export function SiteHeader({ t, lang, signedIn, landing = false, current }: { t:
           <nav aria-label={t.nav_how}>
             <a href="#como">{t.nav_how}</a>
             <a href="#que">{t.nav_what}</a>
-            <a href="#montreal">{t.nav_montreal}</a>
             <a href="#confianza">{t.nav_trust}</a>
             <a href="#faq">{t.nav_faq}</a>
           </nav>
@@ -55,7 +54,6 @@ export function SiteFooter({ t }: { t: Dict }) {
             <h4>{t.foot_explore}</h4>
             <a href="/#como">{t.nav_how}</a>
             <a href="/#que">{t.nav_what}</a>
-            <a href="/#montreal">{t.nav_montreal}</a>
             <a href="/#faq">{t.nav_faq}</a>
           </div>
           <div>
