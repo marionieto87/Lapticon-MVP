@@ -63,7 +63,9 @@ const SEGS: Seg[] = (() => {
   const add = (k: Seg["k"], i: number, len: number) => { out.push({ k, i, a: u, b: u + len }); u += len; };
   add("rest", 0, 0.06);
   SEQ.forEach((_, i) => {
-    add("ori", i, 1.2); add("clip", i, 1.3); add("rew", i, 0.6); add("orr", i, 1.0);
+    // the first fold (plane into suitcase) plays on its own when the page opens
+    if (i > 0) add("ori", i, 1.2);
+    add("clip", i, 1.3); add("rew", i, 0.6); add("orr", i, 1.0);
     if (i < SEQ.length - 1) add("fly", i, 1.5);
   });
   add("exit", 4, 0.55); add("end", 5, 0.5);
@@ -125,14 +127,17 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const order: [string, number][] = [];
     const seen = new Set<string>();
     const push = (id: string, k: number) => { const key = id + k; if (!seen.has(key)) { seen.add(key); order.push([id, k]); } };
-    for (let k = 0; k < SETS.om.n; k += 4) push("om", k);
+    // the first fold plays on its own right after the drop, so all of it comes first
+    for (const step of [4, 2, 1]) for (let k = 0; k < SETS.om.n; k += step) push("om", k);
+    const nOm = order.length;
     for (const id of ORDER) { push(id, 0); push(id, SETS[id].n - 1); }
     for (const step of [16, 8, 4, 2, 1]) for (const id of ORDER) for (let k = 0; k < SETS[id].n; k += step) push(id, k);
     if (still) order.splice(0, order.length, ["m", SETS.m.n - 1]);
     let next = 0, active = 0;
     const pump = () => {
       // while the plane drops in, only its landing picture loads, so nothing decodes mid-flight
-      while (alive && active < (intro < 1 ? (next === 0 ? 1 : 0) : 6) && next < order.length) {
+      // then the first fold's frames, a few at a time, then everything else
+      while (alive && active < (fold < 1 ? (next === 0 ? 1 : next < nOm && intro > 0.05 ? 2 : 0) : 6) && next < order.length) {
         const [id, k] = order[next++];
         const im = imgs[id][k];
         active++;
@@ -264,9 +269,12 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const progress = () => (cur < 0 ? target() : cur);
     // the opening: the plane drops in from above the header on its own, once
     let introT0 = -1, intro = still ? 1 : 0, settled = false;
+    // …and then folds into the suitcase on its own; scrolling starts from the suitcase
+    let foldT0 = -1, fold = still ? 1 : 0;
+    const FOLD_MS = 2600;
     // the drop starts once the page has painted and the fonts have swapped, so no layout work lands mid-flight
     const INTRO_MS = 2300;
-    (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { settled = true; onScroll(); })));
+    (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { settled = true; size(); onScroll(); })));
 
     // the opening drop alone: only the plane's own canvas changes, so nothing else is repainted
     let stagePainted = false;
@@ -320,7 +328,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
 
       if (still) layer(frame("m", 1));
       else if (sgm.k === "rest") {
-        if (intro >= 1) layer(frame("om", 0));
+        if (intro >= 1) layer(frame("om", fold < 1 ? eio(fold) : 1));
         else {
           dropPlane(k);
         }
@@ -392,11 +400,14 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       if (Math.abs(t - cur) < 0.0004) cur = t;
       // the opening drop runs on its own clock, and is skipped once the reader has scrolled on
       let more = false;
-      if (intro < 1) {
-        if (cur / END > SEGS[0].b) intro = 1;
-        else if (planeOk && ready.om[0] && settled) { if (introT0 < 0) introT0 = now; intro = Math.min(1, (now - introT0) / INTRO_MS); more = intro < 1; }
+      if (fold < 1) {
+        if (cur / END > SEGS[0].b) intro = fold = 1;
+        else if (intro < 1) {
+          if (planeOk && ready.om[0] && settled) { if (introT0 < 0) introT0 = now; intro = Math.min(1, (now - introT0) / INTRO_MS); }
+          more = true;
+        } else if (ready.om.every(Boolean)) { if (foldT0 < 0) foldT0 = now; fold = Math.min(1, (now - foldT0) / FOLD_MS); more = fold < 1; }
         else more = true;
-        if (intro >= 1) pump();
+        pump();
       }
       draw();
       if (cur !== t || more) raf = requestAnimationFrame(tick);

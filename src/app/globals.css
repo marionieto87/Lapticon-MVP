@@ -764,7 +764,14 @@ section.has-story { padding-top: 0; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) header.app-top { --surface: #053D57; --ink: #F2F1EF; --muted: #97BCC7; --line: #0d5170; --sky: #97BCC7; }
 }
-.app-top .logo { background: #fff; border-radius: 12px; padding: 2px 8px; }
+/* the logo has no badge: in dark mode its wordmark turns light instead */
+.app-top .logo .logo-dark { display: none; }
+:root[data-theme="dark"] .app-top .logo .logo-light { display: none; }
+:root[data-theme="dark"] .app-top .logo .logo-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app-top .logo .logo-light { display: none; }
+  :root:not([data-theme="light"]) .app-top .logo .logo-dark { display: block; }
+}
 
 /* B1 compact card without photo, B5 weight, B6 per kilo */
 .req.req-compact { grid-template-rows: none; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 12px; padding: 14px; }
