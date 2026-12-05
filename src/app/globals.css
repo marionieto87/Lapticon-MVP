@@ -954,3 +954,16 @@ section.has-story { padding-top: 0; }
 /* H4: sections that are cards keep their padding (".app-main section" removes it) */
 .app-main section.card { padding-block: 22px; }
 .row-main small .nowrap { white-space: nowrap; }
+/* the two route rule sets in "Qué se puede llevar" */
+.rules-route { margin: 28px 0 12px; font-size: 18px; }
+.sec-head + .rules-route { margin-top: 0; }
+/* flight stories: the call to action rides along for the whole flight */
+.fs-dock { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 18px; padding: 8px; background: #fff; border: 1px solid #d3dde1; border-radius: 999px; z-index: 2; }
+.fs-dock .btn-main { padding: 11px 20px; white-space: nowrap; }
+.fs-dock-alt { color: #053D57; font-weight: 700; text-decoration: none; padding-right: 16px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .fs-dock { left: 16px; right: 16px; transform: none; justify-content: space-between; }
+  .fs-dock .btn-main { font-size: 15px; padding: 11px 16px; }
+  .fs-dock-alt { font-size: 13px; padding-right: 10px; white-space: normal; line-height: 1.2; text-align: right; }
+}
+.fs.still .fs-dock { position: static; transform: none; margin: 8px auto 0; width: max-content; max-width: 100%; }

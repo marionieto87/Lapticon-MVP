@@ -26,34 +26,22 @@ export default async function Landing() {
 
         <section id="como" className="has-story">
           <FlightStory
-            from="MIA" to="BOG" kit="buds"
-            eyebrow={t.how_eyebrow} title={t.how_title} lead={t.how_lead}
-            steps={[{ t: t.s1_t, d: t.s1_d }, { t: t.s2_t, d: t.s2_d }, { t: t.s3_t, d: t.s3_d }, { t: t.s4_t, d: t.s4_d }]}
+            from="BOG" to="YUL"
+            eyebrow={t.how_ask_eyebrow} title={t.how_ask_t} lead={t.how_ask_lead}
+            steps={[{ t: t.m_s1_t, d: t.m_s1_d }, { t: t.m_s2_t, d: t.m_s2_d }, { t: t.m_s3_t, d: t.m_s3_d }, { t: t.m_s4_t, d: t.m_s4_d }]}
+            cta={{ href: user ? "/app/encargos/nuevo" : start, label: t.cine.cta_send }}
+            alt={{ href: user ? "/app/viajes/nuevo" : start, label: t.cine.cta_travel_q }}
           />
-          <div className="wrap">
-            <div className="two">
-              <div className="panel">
-                <h3>{t.how_send_t} <small>{t.how_send_where}</small></h3>
-                <ol className="steps">
-                  <li><div><b>{t.s1_t}</b><span>{t.s1_d}</span></div></li>
-                  <li><div><b>{t.s2_t}</b><span>{t.s2_d}</span></div></li>
-                  <li><div><b>{t.s3_t}</b><span>{t.s3_d}</span></div></li>
-                  <li><div><b>{t.s4_t}</b><span>{t.s4_d}</span></div></li>
-                </ol>
-                <div className="panel-cta"><Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.cine.cta_send}</Link></div>
-              </div>
-              <div className="panel">
-                <h3>{t.how_travel_t} <small>{t.how_travel_where}</small></h3>
-                <ol className="steps">
-                  <li><div><b>{t.t1_t}</b><span>{t.t1_d}</span></div></li>
-                  <li><div><b>{t.t2_t}</b><span>{t.t2_d}</span></div></li>
-                  <li><div><b>{t.t3_t}</b><span>{t.t3_d}</span></div></li>
-                  <li><div><b>{t.t4_t}</b><span>{t.t4_d}</span></div></li>
-                </ol>
-                <div className="panel-cta"><Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.cine.cta_travel}</Link></div>
-              </div>
-            </div>
-          </div>
+        </section>
+
+        <section id="viajeros" className="has-story">
+          <FlightStory
+            from="MIA" to="BOG" kit="buds"
+            eyebrow={t.how_go_eyebrow} title={t.how_go_t} lead={t.how_go_lead}
+            steps={[{ t: t.t1_t, d: t.t1_d }, { t: t.t2_t, d: t.t2_d }, { t: t.t3_t, d: t.t3_d }, { t: t.t4_t, d: t.t4_d }]}
+            cta={{ href: user ? "/app/viajes/nuevo" : start, label: t.cine.cta_travel }}
+            alt={{ href: user ? "/app/encargos/nuevo" : start, label: t.cine.cta_send_q }}
+          />
         </section>
 
         <section id="que">
@@ -63,6 +51,24 @@ export default async function Landing() {
               <h2>{t.what_title}</h2>
               <p>{t.what_lead}</p>
             </div>
+            <h3 className="rules-route">{t.rules_mtl}</h3>
+            <div className="rules">
+              <div className="rule ok">
+                <span className="pill">{t.ok_pill}</span>
+                <ul><li>{t.m_ok_1}</li><li>{t.m_ok_2}</li><li>{t.m_ok_3}</li></ul>
+              </div>
+              <div className="rule warn">
+                <span className="pill">{t.warn_pill}</span>
+                <ul><li>{t.m_warn_1}</li><li>{t.m_warn_2}</li><li>{t.m_warn_3}</li></ul>
+                <p>{t.m_warn_note}</p>
+              </div>
+              <div className="rule no">
+                <span className="pill">{t.no_pill}</span>
+                <ul><li>{t.m_no_1}</li><li>{t.m_no_2}</li><li>{t.m_no_3}</li></ul>
+              </div>
+            </div>
+            <p className="note">{t.m_what_note}</p>
+            <h3 className="rules-route">{t.rules_mia}</h3>
             <div className="rules">
               <div className="rule ok">
                 <span className="pill">{t.ok_pill}</span>
@@ -79,54 +85,6 @@ export default async function Landing() {
               </div>
             </div>
             <p className="note">{t.what_note}</p>
-          </div>
-        </section>
-
-        <section id="montreal" className="has-story">
-          <FlightStory
-            from="BOG" to="YUL"
-            eyebrow={t.m_eyebrow} title={t.m_title} lead={t.m_what_lead}
-            steps={[{ t: t.m_s1_t, d: t.m_s1_d }, { t: t.m_s2_t, d: t.m_s2_d }, { t: t.m_s3_t, d: t.m_s3_d }, { t: t.m_s4_t, d: t.m_s4_d }]}
-          />
-          <div className="wrap">
-            <div className="two">
-              <div className="panel">
-                <h3>{t.m_how_send_t} <small>{t.m_how_send_where}</small></h3>
-                <ol className="steps">
-                  <li><div><b>{t.m_s1_t}</b><span>{t.m_s1_d}</span></div></li>
-                  <li><div><b>{t.m_s2_t}</b><span>{t.m_s2_d}</span></div></li>
-                  <li><div><b>{t.m_s3_t}</b><span>{t.m_s3_d}</span></div></li>
-                  <li><div><b>{t.m_s4_t}</b><span>{t.m_s4_d}</span></div></li>
-                </ol>
-                <div className="panel-cta"><Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.cine.cta_send}</Link></div>
-              </div>
-              <div className="panel">
-                <h3>{t.m_how_travel_t} <small>{t.m_how_travel_where}</small></h3>
-                <ol className="steps">
-                  <li><div><b>{t.m_t1_t}</b><span>{t.m_t1_d}</span></div></li>
-                  <li><div><b>{t.m_t2_t}</b><span>{t.m_t2_d}</span></div></li>
-                  <li><div><b>{t.m_t3_t}</b><span>{t.m_t3_d}</span></div></li>
-                  <li><div><b>{t.m_t4_t}</b><span>{t.m_t4_d}</span></div></li>
-                </ol>
-                <div className="panel-cta"><Link className="btn btn-ghost" href={user ? "/app/viajes/nuevo" : start}>{t.cine.cta_travel}</Link></div>
-              </div>
-            </div>
-            <div className="rules rules-gap">
-              <div className="rule ok">
-                <span className="pill">{t.ok_pill}</span>
-                <ul><li>{t.m_ok_1}</li><li>{t.m_ok_2}</li><li>{t.m_ok_3}</li></ul>
-              </div>
-              <div className="rule warn">
-                <span className="pill">{t.warn_pill}</span>
-                <ul><li>{t.m_warn_1}</li><li>{t.m_warn_2}</li><li>{t.m_warn_3}</li></ul>
-                <p>{t.m_warn_note}</p>
-              </div>
-              <div className="rule no">
-                <span className="pill">{t.no_pill}</span>
-                <ul><li>{t.m_no_1}</li><li>{t.m_no_2}</li><li>{t.m_no_3}</li></ul>
-              </div>
-            </div>
-            <p className="note">{t.m_what_note}</p>
           </div>
         </section>
 
